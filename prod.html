@@ -1,0 +1,3771 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProdPlanner — Productive Planner | วางแผนชีวิตตามเวลาละหมาด</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Prompt & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Inter', 'Segoe UI', 'sans-serif'],
+                    },
+                    colors: {
+                        emerald: {
+                            850: '#064e3b',
+                            950: '#022c22',
+                        },
+                        cream: {
+                            50: '#fcfbf7',
+                            100: '#f7f4eb',
+                            200: '#ede6d3',
+                        },
+                        gold: {
+                            300: '#ebd17c',
+                            400: '#d4af37',
+                            500: '#c59b27',
+                            600: '#a37e1c',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+:root {
+    --emerald-950: #022c22;
+    --emerald-900: #064e3b;
+    --emerald-800: #065f46;
+    --emerald-700: #047857;
+    --emerald-600: #059669;
+    --cream-50: #fcfbf7;
+    --cream-100: #f7f4eb;
+    --cream-200: #ede6d3;
+    --gold-300: #ebd17c;
+    --gold-400: #d4af37;
+    --gold-500: #c59b27;
+    --gold-600: #a37e1c;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--cream-100);
+    color: #1f2937;
+    font-family: 'Prompt', 'Inter', 'Segoe UI', Tahoma, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Subtle Islamic geometric dot overlay */
+.bg-islamic-pattern {
+    background-image:
+        radial-gradient(rgba(212, 175, 55, 0.16) 1.1px, transparent 1.1px),
+        radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+        linear-gradient(135deg, rgba(2, 44, 34, 0.96) 0%, rgba(6, 78, 59, 0.94) 52%, rgba(15, 76, 68, 0.96) 100%);
+    background-size: 26px 26px, 26px 26px, 100% 100%;
+    background-position: 0 0, 13px 13px, 0 0;
+}
+
+/* Subtle cream diamond texture for auth screen backdrop */
+.bg-cream-pattern {
+    background-color: var(--cream-100);
+    background-image:
+        radial-gradient(rgba(6, 78, 59, 0.05) 1px, transparent 1px),
+        radial-gradient(rgba(197, 155, 39, 0.06) 1px, transparent 1px);
+    background-size: 28px 28px;
+    background-position: 0 0, 14px 14px;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--cream-100);
+}
+
+::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+/* Smooth fade-in view transitions */
+@keyframes fadeSlideUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-fade-up {
+    animation: fadeSlideUp 0.35s ease-out both;
+}
+
+/* Modal pop animation */
+@keyframes modalPop {
+    from {
+        opacity: 0;
+        transform: scale(0.95) translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.modal-panel {
+    animation: modalPop 0.2s ease-out both;
+}
+
+/* SVG Weekly Chart interactions */
+.chart-bar-group {
+    cursor: pointer;
+    outline: none;
+}
+
+.chart-bar-rect {
+    transition: transform 0.25s ease, opacity 0.2s ease, filter 0.2s ease;
+    transform-origin: bottom;
+}
+
+.chart-bar-group:hover .chart-bar-rect,
+.chart-bar-group:focus .chart-bar-rect {
+    filter: brightness(1.08);
+}
+
+.chart-bar-group:hover .chart-bar-hit,
+.chart-bar-group:focus .chart-bar-hit {
+    fill: rgba(6, 78, 59, 0.045);
+}
+
+.chart-bar-selected .chart-bar-hit {
+    fill: rgba(212, 175, 55, 0.11);
+}
+
+/* Floating Tooltip */
+.chart-tooltip {
+    position: fixed;
+    z-index: 60;
+    pointer-events: none;
+    transition: opacity 0.12s ease, transform 0.12s ease;
+    max-width: 240px;
+}
+
+/* Progress Bar transition */
+.progress-fill {
+    transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Tab underline/pill styling */
+.nav-tab-active {
+    background-color: rgba(255, 255, 255, 0.98);
+    color: var(--emerald-900);
+    box-shadow: 0 2px 10px rgba(2, 44, 34, 0.18);
+}
+
+.nav-tab-inactive {
+    color: rgba(236, 253, 245, 0.88);
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.nav-tab-inactive:hover {
+    background-color: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+}
+
+/* Custom Range Slider */
+input[type="range"].gold-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 6px;
+    border-radius: 9999px;
+    background: var(--cream-200);
+    outline: none;
+}
+
+input[type="range"].gold-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--emerald-800);
+    border: 2.5px solid var(--gold-400);
+    cursor: pointer;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    transition: transform 0.15s ease;
+}
+
+input[type="range"].gold-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.12);
+}
+
+input[type="range"].gold-slider::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--emerald-800);
+    border: 2.5px solid var(--gold-400);
+    cursor: pointer;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+
+/* Crisp responsive utility for SVG text */
+.chart-svg-text {
+    font-family: 'Prompt', 'Inter', sans-serif;
+}
+
+/* Auth tab transition */
+.auth-tab-btn[aria-selected="true"] {
+    background-color: #ffffff;
+    color: var(--emerald-900);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.auth-tab-btn[aria-selected="false"] {
+    color: #6b7280;
+}
+
+.auth-tab-btn[aria-selected="false"]:hover {
+    color: #374151;
+}
+
+/* Checkbox checkmark subtle pop */
+@keyframes checkPop {
+    0% { transform: scale(0.8); }
+    50% { transform: scale(1.12); }
+    100% { transform: scale(1); }
+}
+
+.check-done {
+    animation: checkPop 0.2s ease-out;
+}
+
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-emerald-200 selection:text-emerald-900">
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Floating Chart Tooltip -->
+    <div id="chart-tooltip" class="chart-tooltip hidden opacity-0 bg-emerald-950 text-white rounded-xl shadow-2xl border border-gold-400/40 px-3.5 py-2.5 text-xs leading-relaxed"></div>
+
+    <!-- Custom Confirm Modal -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+        <div class="modal-panel bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 border border-cream-200">
+            <div class="flex items-center gap-3 text-amber-600 mb-3">
+                <i data-lucide="alert-triangle" class="w-6 h-6 shrink-0"></i>
+                <h3 id="confirm-title" class="text-lg font-semibold text-gray-900">ยืนยันการทำรายการ</h3>
+            </div>
+            <p id="confirm-message" class="text-sm text-gray-600 mb-6">คุณต้องการดำเนินการนี้ใช่หรือไม่?</p>
+            <div class="flex justify-end gap-2">
+                <button id="confirm-cancel-btn" type="button" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors">
+                    ยกเลิก
+                </button>
+                <button id="confirm-ok-btn" type="button" class="px-4 py-2 text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition-colors shadow-sm">
+                    ยืนยัน
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Plan Modal -->
+    <div id="edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+        <div class="modal-panel bg-white rounded-2xl shadow-xl max-w-md w-full p-6 border border-cream-200">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold text-emerald-900 flex items-center gap-2">
+                    <i data-lucide="edit-3" class="w-5 h-5 text-gold-500"></i>
+                    แก้ไขแพลน
+                </h3>
+                <button type="button" onclick="closeEditModal()" class="p-1.5 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="edit-plan-form" class="space-y-4">
+                <input type="hidden" id="edit-orig-slot-key">
+                <input type="hidden" id="edit-plan-id">
+                <div>
+                    <label for="edit-title" class="block text-sm font-medium text-gray-700 mb-1">ชื่อกิจกรรม / แพลน</label>
+                    <input type="text" id="edit-title" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 outline-none text-sm">
+                </div>
+                <div>
+                    <label for="edit-slot-select" class="block text-sm font-medium text-gray-700 mb-1">ช่วงเวลาละหมาด</label>
+                    <select id="edit-slot-select" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 outline-none text-sm bg-white"></select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="edit-hours" class="block text-sm font-medium text-gray-700 mb-1">ชั่วโมง (ชม.)</label>
+                        <input type="number" id="edit-hours" min="0" max="24" step="1" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 outline-none text-sm">
+                    </div>
+                    <div>
+                        <label for="edit-minutes" class="block text-sm font-medium text-gray-700 mb-1">นาที</label>
+                        <input type="number" id="edit-minutes" min="0" max="59" step="5" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 outline-none text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label for="edit-note" class="block text-sm font-medium text-gray-700 mb-1">หมายเหตุเพิ่มเติม (ถ้ามี)</label>
+                    <textarea id="edit-note" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-gray-300 focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 outline-none text-sm"></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeEditModal()" class="px-4 py-2.5 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors">
+                        ยกเลิก
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 text-sm font-medium text-white bg-emerald-800 hover:bg-emerald-900 rounded-xl transition-colors shadow-sm">
+                        บันทึกการแก้ไข
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Profile & Settings Modal -->
+    <div id="profile-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+        <div class="modal-panel bg-white rounded-2xl shadow-xl max-w-md w-full p-6 border border-cream-200 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-5">
+                <h3 class="text-lg font-semibold text-emerald-900 flex items-center gap-2">
+                    <i data-lucide="user-cog" class="w-5 h-5 text-gold-500"></i>
+                    บัญชีและตั้งค่า
+                </h3>
+                <button type="button" onclick="closeProfileModal()" class="p-1.5 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="flex items-center gap-3.5 p-3.5 rounded-2xl bg-cream-50 border border-cream-200 mb-5">
+                <div id="profile-modal-avatar" class="w-12 h-12 rounded-2xl bg-emerald-900 text-gold-400 font-bold text-lg flex items-center justify-center shrink-0">U</div>
+                <div class="min-w-0">
+                    <p id="profile-modal-name" class="font-semibold text-gray-900 truncate">ผู้ใช้</p>
+                    <p id="profile-modal-username" class="text-xs text-gray-500 truncate">username</p>
+                </div>
+            </div>
+
+            <form id="profile-form" class="space-y-4">
+                <div>
+                    <label for="profile-display-name" class="block text-sm font-medium text-gray-700 mb-1">ชื่อที่แสดง</label>
+                    <input type="text" id="profile-display-name" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 outline-none text-sm">
+                </div>
+                <div>
+                    <label for="profile-province" class="block text-sm font-medium text-gray-700 mb-1">จังหวัดเริ่มต้น</label>
+                    <select id="profile-province" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 outline-none text-sm bg-white"></select>
+                </div>
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="profile-goal" class="text-sm font-medium text-gray-700">เป้าหมายความสำเร็จรายวัน</label>
+                        <span id="profile-goal-val" class="text-sm font-bold text-emerald-800">80%</span>
+                    </div>
+                    <input type="range" id="profile-goal" min="50" max="100" step="5" value="80" class="w-full gold-slider">
+                </div>
+                <button type="submit" class="w-full py-2.5 text-sm font-medium text-white bg-emerald-800 hover:bg-emerald-900 rounded-xl transition-colors shadow-sm">
+                    บันทึกการตั้งค่า
+                </button>
+            </form>
+
+            <hr class="my-5 border-cream-200">
+
+            <div class="space-y-2.5">
+                <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">จัดการข้อมูลสำรอง</p>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" id="export-data-btn" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-emerald-900 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition-colors">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                        ส่งออก JSON
+                    </button>
+                    <label class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl transition-colors cursor-pointer">
+                        <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                        นำเข้า JSON
+                        <input type="file" id="import-data-input" accept=".json" class="hidden">
+                    </label>
+                </div>
+                <div class="grid grid-cols-2 gap-2 pt-2">
+                    <button type="button" id="modal-logout-btn" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors">
+                        <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                        ออกจากระบบ
+                    </button>
+                    <button type="button" id="delete-account-btn" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl transition-colors">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        ลบบัญชีนี้
+                    </button>
+                </div>
+                <button type="button" onclick="openPrivacyModal()" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-emerald-800 hover:bg-emerald-50 rounded-xl transition-colors mt-1">
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-700"></i>
+                    อ่านนโยบายความเป็นส่วนตัวของ ProdPlanner
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Privacy Policy Modal -->
+    <div id="privacy-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="privacy-modal-title">
+        <div class="modal-panel bg-white rounded-3xl shadow-2xl max-w-2xl w-full border border-cream-200 overflow-hidden flex flex-col max-h-[90vh]">
+            <!-- Header -->
+            <div class="bg-islamic-pattern text-white px-6 py-5 flex items-center justify-between gap-3 shrink-0">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-gold-400/20 border border-gold-400/50 flex items-center justify-center shrink-0">
+                        <i data-lucide="shield-check" class="w-6 h-6 text-gold-400"></i>
+                    </div>
+                    <div>
+                        <h3 id="privacy-modal-title" class="text-lg font-bold leading-tight">นโยบายความเป็นส่วนตัว</h3>
+                        <p class="text-xs text-emerald-100/90 mt-0.5">ProdPlanner (Productive Planner) • อัปเดตล่าสุด 24 ธ.ค. 2569</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closePrivacyModal()" class="p-1.5 text-emerald-100 hover:text-white rounded-xl hover:bg-white/15 transition-colors" aria-label="ปิดหน้าต่าง">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Scrollable Body -->
+            <div class="p-6 overflow-y-auto space-y-5 text-sm text-gray-700 leading-relaxed">
+                <!-- Reassurance Hero Box -->
+                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-start gap-3">
+                    <i data-lucide="lock-keyhole" class="w-5 h-5 text-emerald-700 shrink-0 mt-0.5"></i>
+                    <div>
+                        <p class="font-bold text-emerald-950 mb-1">มั่นใจได้ 100%: ข้อมูลของคุณปลอดภัยและจะไม่ถูกดูดไปที่อื่น</p>
+                        <p class="text-xs text-emerald-900/85">
+                            ProdPlanner ทำงานแบบ <strong>Local-First บนเครื่องของคุณเท่านั้น</strong> ไม่มีเซิร์ฟเวอร์กลางคอยดักเก็บ ดูดข้อมูล ขาย หรือส่งต่อรายการแพลนและประวัติส่วนตัวของคุณให้บุคคลภายนอก
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Summary Trust Badges -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                    <div class="p-3 rounded-xl bg-cream-50 border border-cream-200 flex items-center gap-2">
+                        <i data-lucide="hard-drive" class="w-4 h-4 text-emerald-700 shrink-0"></i>
+                        <span class="font-medium text-gray-800">เก็บข้อมูลในเครื่องเท่านั้น</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-cream-50 border border-cream-200 flex items-center gap-2">
+                        <i data-lucide="eye-off" class="w-4 h-4 text-emerald-700 shrink-0"></i>
+                        <span class="font-medium text-gray-800">ไม่มี Tracking / โฆษณา</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-cream-50 border border-cream-200 flex items-center gap-2">
+                        <i data-lucide="key-round" class="w-4 h-4 text-emerald-700 shrink-0"></i>
+                        <span class="font-medium text-gray-800">รหัสผ่านแฮช SHA-256</span>
+                    </div>
+                </div>
+
+                <!-- Section 1 -->
+                <div class="space-y-1.5">
+                    <h4 class="font-bold text-emerald-950 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold flex items-center justify-center shrink-0">1</span>
+                        ข้อมูลของคุณถูกจัดเก็บไว้ที่ไหน
+                    </h4>
+                    <ul class="text-xs sm:text-sm text-gray-600 pl-12 list-disc space-y-1">
+                        <li><strong>โหมดในเครื่อง (Local Mode):</strong> ข้อมูลบัญชีและแพลนทั้งหมดเก็บเฉพาะในเบราว์เซอร์เครื่องของคุณ (<code class="px-1.5 py-0.5 rounded bg-gray-100 text-xs">localStorage</code> / <code class="px-1.5 py-0.5 rounded bg-gray-100 text-xs">sessionStorage</code>) ไม่มีการส่งออกไปยังเซิร์ฟเวอร์ใดๆ</li>
+                        <li><strong>โหมดคลาวด์ (Firebase Spark Plan):</strong> เมื่อเปิดใช้งานเชื่อมต่ออีเมลจริง/Google ข้อมูลจะถูกซิงก์เก็บไว้ในโปรเจกต์ <strong>Google Firebase</strong> ของเว็บไซต์ โดยถูกล็อกด้วย <em>Firestore Security Rules</em> (<code class="px-1 py-0.5 rounded bg-gray-100 text-[11px]">request.auth.uid == userId</code>) ให้<strong>เฉพาะเจ้าของอีเมลนั้นเท่านั้น</strong>ที่อ่านและแก้ไขแพลนของตัวเองได้</li>
+                    </ul>
+                </div>
+
+                <!-- Section 2 -->
+                <div class="space-y-1.5">
+                    <h4 class="font-bold text-emerald-950 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold flex items-center justify-center shrink-0">2</span>
+                        การเก็บรักษารหัสผ่าน
+                    </h4>
+                    <p class="text-xs sm:text-sm text-gray-600 pl-8">
+                        รหัสผ่านจะ<strong>ไม่ถูกเก็บเป็นข้อความธรรมดา (Plain Text)</strong> ระบบจะสุ่มค่า Salt เฉพาะแต่ละบัญชีและแปลงรหัสผ่านด้วยการเข้ารหัสแฮชแบบทางเดียว (<strong>SHA-256</strong>) ก่อนบันทึก ทั้งนี้เพื่อความปลอดภัยสูงสุด แนะนำให้ตั้งรหัสผ่านเฉพาะสำหรับ ProdPlanner และหลีกเลี่ยงการใช้ซ้ำกับรหัสผ่านอีเมลหรือธนาคาร
+                    </p>
+                </div>
+
+                <!-- Section 3 -->
+                <div class="space-y-1.5">
+                    <h4 class="font-bold text-emerald-950 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold flex items-center justify-center shrink-0">3</span>
+                        ไม่มีการดูดข้อมูล ติดตาม หรือขายข้อมูล
+                    </h4>
+                    <ul class="text-xs sm:text-sm text-gray-600 pl-8 list-disc space-y-1">
+                        <li>ไม่มีสคริปต์ดักเก็บข้อมูล (Spyware / Scraper) หรือระบบวิเคราะห์พฤติกรรมผู้ใช้ (Analytics)</li>
+                        <li>ไม่มีโฆษณา และไม่มีการส่งต่อข้อมูลแพลนกิจกรรมส่วนตัวไปยังบุคคลหรือองค์กรที่สาม</li>
+                        <li>เราไม่สามารถเปิดดูรายชื่อสมาชิก แพลน หรือบันทึกส่วนตัวของคุณจากเครื่องของคุณได้</li>
+                    </ul>
+                </div>
+
+                <!-- Section 4 -->
+                <div class="space-y-1.5">
+                    <h4 class="font-bold text-emerald-950 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold flex items-center justify-center shrink-0">4</span>
+                        การเชื่อมต่ออินเทอร์เน็ตที่มี (เปิดเผยอย่างโปร่งใส)
+                    </h4>
+                    <ul class="text-xs sm:text-sm text-gray-600 pl-8 list-disc space-y-1">
+                        <li><strong>Aladhan API (api.aladhan.com):</strong> เรียกใช้เพื่อดึงตารางเวลาละหมาดเท่านั้น โดยส่งเฉพาะ <em>วันที่</em> และ <em>พิกัดกลางของจังหวัดที่คุณเลือก</em> ไม่ส่งชื่อบัญชีหรือข้อมูลแพลน (หากไม่มีเน็ต ระบบจะคำนวณในเครื่องให้อัตโนมัติ)</li>
+                        <li><strong>ตำแหน่งปัจจุบัน (Geolocation):</strong> ขออนุญาตเฉพาะเมื่อคุณกดปุ่ม <em>"ดึงตำแหน่งปัจจุบัน"</em> และนำพิกัดมาจับคู่ชื่อจังหวัดที่ใกล้ที่สุดภายในเครื่องเท่านั้น ไม่มีการบันทึกหรือส่งออกพิกัด GPS ส่วนตัวของคุณ</li>
+                        <li><strong>ไฟล์แสดงผลหน้าเว็บ (CDN):</strong> โหลดสไตล์ (Tailwind CSS), ฟอนต์ (Google Fonts) และไอคอน (Lucide) เพื่อแสดงผลให้สวยงาม ไม่มีการเข้าถึงข้อมูลบัญชีหรือแพลนของคุณ</li>
+                    </ul>
+                </div>
+
+                <!-- Section 5 -->
+                <div class="space-y-1.5">
+                    <h4 class="font-bold text-emerald-950 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold flex items-center justify-center shrink-0">5</span>
+                        สิทธิ์ในการควบคุมข้อมูลของคุณ
+                    </h4>
+                    <p class="text-xs sm:text-sm text-gray-600 pl-8">
+                        คุณเป็นเจ้าของข้อมูล 100% และสามารถจัดการผ่านเมนู <strong>"บัญชีและตั้งค่า"</strong> ได้ตลอดเวลา:
+                        <strong>ส่งออกข้อมูลสำรอง (JSON)</strong>, <strong>นำเข้าข้อมูลกลับคืน</strong>, <strong>ล้างแพลนรายวัน</strong>, หรือกด <strong>"ลบบัญชีนี้"</strong> เพื่อลบข้อมูลทั้งหมดออกจากเบราว์เซอร์ได้ทันที
+                    </p>
+                </div>
+
+                <!-- Section 6 -->
+                <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-1">
+                    <p class="font-semibold flex items-center gap-1.5">
+                        <i data-lucide="info" class="w-4 h-4 text-amber-700 shrink-0"></i>
+                        คำแนะนำเพื่อความปลอดภัยเพิ่มเติมสำหรับสมาชิก
+                    </p>
+                    <p>หากใช้งานบนคอมพิวเตอร์สาธารณะหรืออุปกรณ์ที่ใช้ร่วมกับผู้อื่น กรุณากด<strong>ออกจากระบบ</strong>ทุกครั้งหลังใช้งาน และแนะนำให้ส่งออกไฟล์สำรอง <code class="px-1 rounded bg-amber-100">JSON</code> เป็นระยะ เพื่อป้องกันข้อมูลสูญหายหากมีการล้างประวัติ/แคชของเบราว์เซอร์</p>
+                </div>
+            </div>
+
+            <!-- Footer Buttons -->
+            <div class="px-6 py-4 bg-cream-50 border-t border-cream-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                <span class="text-[11px] text-gray-500">เอกสารฉบับสมบูรณ์อยู่ในหน้าต่างนี้</span>
+                <button type="button" onclick="closePrivacyModal()" class="px-5 py-2.5 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-white text-sm font-semibold transition-colors shadow-sm">
+                    รับทราบและปิด
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- AUTH VIEW (Login / Register)                                 -->
+    <!-- ============================================================ -->
+    <section id="auth-view" class="min-h-screen bg-cream-pattern flex items-center justify-center p-4 sm:p-6">
+        <div class="w-full max-w-5xl bg-white rounded-3xl shadow-2xl border border-cream-200 overflow-hidden grid grid-cols-1 lg:grid-cols-12 animate-fade-up">
+
+            <!-- Left Showcase Panel -->
+            <div class="lg:col-span-6 bg-islamic-pattern text-white p-7 sm:p-10 flex flex-col justify-between relative overflow-hidden">
+                <!-- Decorative Glow -->
+                <div class="absolute -top-20 -right-20 w-64 h-64 bg-gold-400/15 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-24 -left-16 w-64 h-64 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="relative z-10">
+                    <!-- Brand Logo -->
+                    <div class="flex items-center gap-3 mb-8">
+                        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 p-[1.5px] shadow-lg shrink-0">
+                            <div class="w-full h-full rounded-[14px] bg-emerald-950 flex items-center justify-center">
+                                <svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                    <path d="M18.5 5.2C13.6 5.2 9.6 9.2 9.6 14.1C9.6 19 13.6 23 18.5 23C19.8 23 21.1 22.7 22.2 22.1C20.5 23.6 18.2 24.5 15.7 24.5C9.8 24.5 5 19.7 5 13.8C5 7.9 9.8 3.1 15.7 3.1C17.8 3.1 19.8 3.7 21.4 4.8C20.5 4.9 19.5 5.2 18.5 5.2Z" fill="#d4af37"/>
+                                    <path d="M15.2 14.3L17.9 17L23.5 10.6" stroke="#6ee7b7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div>
+                            <h1 class="text-2xl font-bold tracking-tight text-white leading-none">ProdPlanner</h1>
+                            <p class="text-xs text-gold-300 font-medium tracking-wider uppercase mt-1">Productive Planner</p>
+                        </div>
+                    </div>
+
+                    <h2 class="text-2xl sm:text-3xl font-bold leading-snug mb-3">
+                        วางแผนวันอย่างมีเป้าหมาย<br>
+                        <span class="text-gold-400">สอดคล้องกับเวลาละหมาด</span>
+                    </h2>
+                    <p class="text-sm text-emerald-100/90 leading-relaxed mb-7">
+                        จัดระเบียบกิจกรรมประจำวันทั้ง 5 ช่วงเวลาละหมาด ติดตามความคืบหน้า และวิเคราะห์สถิติรายสัปดาห์ว่าคุณทำตามแผนได้กี่เปอร์เซ็นต์
+                    </p>
+
+                    <!-- Feature Pills -->
+                    <ul class="space-y-3 text-sm text-emerald-50">
+                        <li class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center shrink-0">
+                                <i data-lucide="moon-star" class="w-4 h-4 text-gold-400"></i>
+                            </span>
+                            <span>ดึงเวลาละหมาดอัตโนมัติทั่วไทย พร้อมโหมดคำนวณออฟไลน์</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center shrink-0">
+                                <i data-lucide="bar-chart-3" class="w-4 h-4 text-gold-400"></i>
+                            </span>
+                            <span>กราฟรายสัปดาห์สรุป % การทำตามแผน ทั้งตามรายการและตามเวลา</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center shrink-0">
+                                <i data-lucide="shield-check" class="w-4 h-4 text-gold-400"></i>
+                            </span>
+                            <span>แยกบัญชีผู้ใช้ชัดเจน ข้อมูลแพลนไม่ปะปนกัน</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Mini Visual Preview Card -->
+                <div class="relative z-10 mt-8 bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 hidden sm:block">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-medium text-emerald-100 flex items-center gap-1.5">
+                            <i data-lucide="trending-up" class="w-3.5 h-3.5 text-gold-400"></i>
+                            ตัวอย่างกราฟความสำเร็จรายสัปดาห์
+                        </span>
+                        <span class="text-xs font-bold text-gold-400">เฉลี่ย 84%</span>
+                    </div>
+                    <div class="grid grid-cols-7 gap-2 items-end h-16">
+                        <div class="flex flex-col items-center gap-1 h-full justify-end">
+                            <div class="w-full bg-emerald-400/80 rounded-t-md" style="height: 80%"></div>
+                            <span class="text-[10px] text-emerald-100/80">จ</span>
+                        </div>
+                        <div class="flex flex-col items-center gap-1 h-full justify-end">
+                            <div class="w-full bg-gold-400/85 rounded-t-md" style="height: 67%"></div>
+                            <span class="text-[10px] text-emerald-100/80">อ</span>
+                        </div>
+                        <div class="flex flex-col items-center gap-1 h-full justify-end">
+                            <div class="w-full bg-emerald-400/95 rounded-t-md" style="height: 100%"></div>
+                            <span class="text-[10px] text-emerald-100/80">พ</span>
+                        </div>
+                        <div class="flex flex-col items-center gap-1 h-full justify-end">
+                            <div class="w-full bg-emerald-400/85 rounded-t-md" style="height: 85%"></div>
+                            <span class="text-[10px] text-emerald-100/80">พฤ</span>
+                        </div>
+                        <div class="flex flex-col items-center gap-1 h-full justify-end">
+                            <div class="w-full bg-emerald-400/90 rounded-t-md" style="height: 90%"></div>
+                            <span class="text-[10px] text-emerald-100/80">ศ</span>
+                        </div>
+                        <div class="flex flex-col items-center gap-1 h-full justify-end">
+                            <div class="w-full bg-gold-400/85 rounded-t-md" style="height: 75%"></div>
+                            <span class="text-[10px] text-emerald-100/80">ส</span>
+                        </div>
+                        <div class="flex flex-col items-center gap-1 h-full justify-end">
+                            <div class="w-full bg-emerald-400/90 rounded-t-md" style="height: 88%"></div>
+                            <span class="text-[10px] text-emerald-100/80">อา</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Form Panel -->
+            <div class="lg:col-span-6 p-7 sm:p-10 flex flex-col justify-center bg-cream-50/50">
+                <!-- Auth Mode Badge -->
+                <div class="flex items-center justify-between gap-2 mb-4">
+                    <span id="auth-mode-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-cream-200/80 text-gray-700 text-[11px] font-medium">
+                        <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                        <span>โหมดในเครื่อง (Local Mode)</span>
+                    </span>
+                    <span id="auth-mode-hint" class="text-[11px] text-gray-400">ตั้งค่า Firebase ฟรีเพื่อซิงก์ข้ามเครื่อง</span>
+                </div>
+
+                <!-- Auth Mode Switcher -->
+                <div class="bg-cream-200/70 p-1 rounded-2xl grid grid-cols-2 mb-5" role="tablist">
+                    <button type="button" id="auth-tab-login" role="tab" aria-selected="true"
+                        class="auth-tab-btn py-2.5 text-sm font-semibold rounded-xl transition-all">
+                        เข้าสู่ระบบ
+                    </button>
+                    <button type="button" id="auth-tab-register" role="tab" aria-selected="false"
+                        class="auth-tab-btn py-2.5 text-sm font-semibold rounded-xl transition-all">
+                        สมัครสมาชิก
+                    </button>
+                </div>
+
+                <!-- Google Sign-In Button (automatically enabled when firebase-config.js is configured) -->
+                <div id="google-auth-wrapper" class="hidden mb-4">
+                    <button type="button" id="google-login-btn"
+                        class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-gray-50 border border-gray-300 shadow-sm text-gray-800 font-semibold text-sm transition-all flex items-center justify-center gap-2.5 active:scale-[0.99]">
+                        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                            <path fill="#4285F4" d="M23.52 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.46c-.28 1.5-1.12 2.77-2.39 3.62v3.01h3.87c2.26-2.08 3.58-5.15 3.58-8.84z"/>
+                            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.94-2.89l-3.87-3.01c-1.07.72-2.45 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.27v3.11C3.25 21.3 7.31 24 12 24z"/>
+                            <path fill="#FBBC05" d="M5.27 14.29A7.21 7.21 0 0 1 4.9 12c0-.8.14-1.57.37-2.29V6.6H1.27A11.99 11.99 0 0 0 0 12c0 1.94.46 3.77 1.27 5.4l4-3.11z"/>
+                            <path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0 7.31 0 3.25 2.7 1.27 6.6l4 3.11c.95-2.85 3.6-4.96 6.73-4.96z"/>
+                        </svg>
+                        <span>ดำเนินการต่อด้วย Google (Gmail)</span>
+                    </button>
+                    <div class="relative my-3.5">
+                        <div class="absolute inset-0 flex items-center">
+                            <div class="w-full border-t border-cream-200"></div>
+                        </div>
+                        <div class="relative flex justify-center text-[11px]">
+                            <span class="bg-cream-50 px-2.5 text-gray-400">หรือใช้อีเมลและรหัสผ่าน</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Error Alert -->
+                <div id="auth-error" class="hidden mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium flex items-center gap-2">
+                    <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+                    <span id="auth-error-text"></span>
+                </div>
+
+                <!-- Login Form -->
+                <form id="login-form" class="space-y-4">
+                    <div>
+                        <label for="login-username" class="block text-sm font-medium text-gray-700 mb-1.5">อีเมล</label>
+                        <div class="relative">
+                            <i data-lucide="mail" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="email" id="login-username" required autocomplete="email" placeholder="เช่น name@gmail.com"
+                                class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-gray-300 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20 outline-none text-sm transition-all">
+                        </div>
+                    </div>
+
+                    <!-- Recent Emails Quick Picker (shown dynamically when saved emails exist) -->
+                    <div id="recent-emails-box" class="hidden space-y-1.5">
+                        <p class="text-[11px] font-medium text-gray-500 flex items-center gap-1">
+                            <i data-lucide="history" class="w-3 h-3"></i>
+                            อีเมลที่เคยสมัครในเครื่องนี้ (คลิกเพื่อกรอกอัตโนมัติ)
+                        </p>
+                        <div id="recent-emails-list" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+
+                    <div>
+                        <label for="login-password" class="block text-sm font-medium text-gray-700 mb-1.5">รหัสผ่าน</label>
+                        <div class="relative">
+                            <i data-lucide="lock" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="password" id="login-password" required autocomplete="current-password" placeholder="กรอกรหัสผ่านของคุณ"
+                                class="w-full pl-10 pr-10 py-2.5 rounded-xl bg-white border border-gray-300 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20 outline-none text-sm transition-all">
+                            <button type="button" class="toggle-password-btn absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-0.5" data-target="login-password" aria-label="แสดงหรือซ่อนรหัสผ่าน">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2 pt-0.5">
+                        <label class="inline-flex items-center gap-2 text-xs text-gray-600 cursor-pointer select-none">
+                            <input type="checkbox" id="login-remember" checked class="w-4 h-4 rounded text-emerald-700 focus:ring-emerald-600 border-gray-300">
+                            จดจำการเข้าสู่ระบบในเครื่องนี้
+                        </label>
+                        <button type="button" id="forgot-password-btn" class="hidden text-xs font-medium text-emerald-800 hover:underline">
+                            ลืมรหัสผ่าน?
+                        </button>
+                    </div>
+
+                    <button type="submit" id="login-submit-btn"
+                        class="w-full py-3 rounded-xl bg-emerald-900 hover:bg-emerald-800 active:scale-[0.99] text-white font-semibold text-sm shadow-md transition-all flex items-center justify-center gap-2">
+                        <i data-lucide="log-in" class="w-4 h-4"></i>
+                        <span>เข้าสู่ระบบด้วยอีเมล</span>
+                    </button>
+                </form>
+
+                <!-- Register Form -->
+                <form id="register-form" class="space-y-3.5 hidden">
+                    <div>
+                        <label for="reg-username" class="block text-sm font-medium text-gray-700 mb-1">อีเมล</label>
+                        <div class="relative">
+                            <i data-lucide="mail" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="email" id="reg-username" required autocomplete="email" placeholder="เช่น name@gmail.com"
+                                class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-gray-300 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20 outline-none text-sm transition-all">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="reg-display-name" class="block text-sm font-medium text-gray-700 mb-1">ชื่อที่แสดง <span class="text-xs font-normal text-gray-400">(เว้นว่างได้ จะใช้ชื่อหน้า @)</span></label>
+                        <div class="relative">
+                            <i data-lucide="smile" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="reg-display-name" placeholder="เช่น อับดุลลอฮ์, มินา"
+                                class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-gray-300 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20 outline-none text-sm transition-all">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="reg-password" class="block text-sm font-medium text-gray-700 mb-1">รหัสผ่าน</label>
+                            <div class="relative">
+                                <input type="password" id="reg-password" required minlength="4" autocomplete="new-password" placeholder="อย่างน้อย 4 ตัวอักษร"
+                                    class="w-full px-3.5 pr-9 py-2.5 rounded-xl bg-white border border-gray-300 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20 outline-none text-sm transition-all">
+                                <button type="button" class="toggle-password-btn absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-0.5" data-target="reg-password" aria-label="แสดงหรือซ่อนรหัสผ่าน">
+                                    <i data-lucide="eye" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="reg-confirm-password" class="block text-sm font-medium text-gray-700 mb-1">ยืนยันรหัสผ่าน</label>
+                            <div class="relative">
+                                <input type="password" id="reg-confirm-password" required minlength="4" autocomplete="new-password" placeholder="กรอกอีกครั้ง"
+                                    class="w-full px-3.5 pr-9 py-2.5 rounded-xl bg-white border border-gray-300 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20 outline-none text-sm transition-all">
+                                <button type="button" class="toggle-password-btn absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-0.5" data-target="reg-confirm-password" aria-label="แสดงหรือซ่อนรหัสผ่าน">
+                                    <i data-lucide="eye" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="reg-province" class="block text-sm font-medium text-gray-700 mb-1">จังหวัดเริ่มต้น (สำหรับเวลาละหมาด)</label>
+                        <select id="reg-province" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-gray-300 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20 outline-none text-sm"></select>
+                    </div>
+
+                    <button type="submit" id="register-submit-btn"
+                        class="w-full py-3 rounded-xl bg-emerald-900 hover:bg-emerald-800 active:scale-[0.99] text-white font-semibold text-sm shadow-md transition-all flex items-center justify-center gap-2 mt-1">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i>
+                        <span>สร้างบัญชีและเริ่มวางแผน</span>
+                    </button>
+                    <p class="text-[11px] text-center text-gray-500">
+                        การสร้างบัญชีถือว่าคุณรับทราบ
+                        <button type="button" onclick="openPrivacyModal()" class="text-emerald-800 font-semibold hover:underline">นโยบายความเป็นส่วนตัว</button>
+                        (ข้อมูลอยู่ในเครื่อง ไม่ถูกดูด)
+                    </p>
+                </form>
+
+                <!-- Divider -->
+                <div class="relative my-5">
+                    <div class="absolute inset-0 flex items-center">
+                        <div class="w-full border-t border-cream-200"></div>
+                    </div>
+                    <div class="relative flex justify-center text-xs">
+                        <span class="bg-cream-50 px-3 text-gray-400">หรือ</span>
+                    </div>
+                </div>
+
+                <!-- Demo Quick Login -->
+                <button type="button" id="demo-login-btn"
+                    class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-gold-400/20 to-amber-100 hover:from-gold-400/30 hover:to-amber-200/80 border border-gold-400/60 text-emerald-950 font-semibold text-sm transition-all flex items-center justify-center gap-2 active:scale-[0.99]">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-gold-600"></i>
+                    <span>ทดลองใช้งานบัญชีตัวอย่าง (มีกราฟพร้อมดู)</span>
+                </button>
+
+                <div class="mt-5 flex flex-col items-center gap-1.5 text-[11px] text-center text-gray-400 leading-relaxed">
+                    <p>ข้อมูลบัญชีและแพลนจัดเก็บในเบราว์เซอร์เครื่องนี้ (Local Storage) พร้อมรหัสผ่านแบบเข้ารหัสแฮช (SHA-256)</p>
+                    <button type="button" onclick="openPrivacyModal()" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-semibold transition-colors">
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                        <span>นโยบายความเป็นส่วนตัว — มั่นใจข้อมูลไม่ถูกดูด</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- MAIN APP VIEW (Authenticated)                                -->
+    <!-- ============================================================ -->
+    <div id="app-view" class="hidden min-h-screen flex flex-col">
+
+        <!-- Sticky Top Navigation Bar -->
+        <header class="bg-islamic-pattern text-white shadow-lg sticky top-0 z-40">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6">
+                <div class="h-16 flex items-center justify-between gap-3">
+                    <!-- Brand -->
+                    <button type="button" onclick="switchView('daily')" class="flex items-center gap-2.5 text-left group shrink-0">
+                        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 p-[1.5px] shadow-md group-hover:scale-105 transition-transform">
+                            <div class="w-full h-full rounded-[10px] bg-emerald-950 flex items-center justify-center">
+                                <svg width="20" height="20" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                    <path d="M18.5 5.2C13.6 5.2 9.6 9.2 9.6 14.1C9.6 19 13.6 23 18.5 23C19.8 23 21.1 22.7 22.2 22.1C20.5 23.6 18.2 24.5 15.7 24.5C9.8 24.5 5 19.7 5 13.8C5 7.9 9.8 3.1 15.7 3.1C17.8 3.1 19.8 3.7 21.4 4.8C20.5 4.9 19.5 5.2 18.5 5.2Z" fill="#d4af37"/>
+                                    <path d="M15.2 14.3L17.9 17L23.5 10.6" stroke="#6ee7b7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="leading-tight">
+                            <span class="block text-lg font-bold tracking-tight text-white">ProdPlanner</span>
+                            <span class="block text-[10px] text-gold-300 tracking-wider uppercase">Productive Planner</span>
+                        </div>
+                    </button>
+
+                    <!-- Desktop Nav Tabs -->
+                    <nav class="hidden md:flex items-center gap-1.5 bg-black/15 p-1 rounded-2xl border border-white/10" aria-label="เมนูหลัก">
+                        <button type="button" id="nav-daily-desktop" onclick="switchView('daily')"
+                            class="nav-tab-active inline-flex items-center gap-2 px-4 py-1.5 rounded-xl text-sm font-medium transition-all">
+                            <i data-lucide="calendar-check-2" class="w-4 h-4"></i>
+                            <span>แพลนรายวัน</span>
+                        </button>
+                        <button type="button" id="nav-weekly-desktop" onclick="switchView('weekly')"
+                            class="nav-tab-inactive inline-flex items-center gap-2 px-4 py-1.5 rounded-xl text-sm font-medium transition-all">
+                            <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                            <span>กราฟรายสัปดาห์</span>
+                        </button>
+                    </nav>
+
+                    <!-- Right User Actions -->
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="openProfileModal()" title="ตั้งค่าบัญชีอีเมลและข้อมูล"
+                            class="inline-flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 transition-all max-w-[190px] sm:max-w-[260px]">
+                            <span id="header-user-avatar" class="w-7 h-7 rounded-full bg-gold-400 text-emerald-950 font-bold text-xs flex items-center justify-center shrink-0">U</span>
+                            <span class="flex flex-col items-start min-w-0 leading-tight text-left">
+                                <span id="header-user-name" class="text-xs font-semibold text-white truncate max-w-full">ผู้ใช้</span>
+                                <span id="header-user-email" class="text-[10px] text-emerald-100/90 truncate max-w-full">email@example.com</span>
+                            </span>
+                        </button>
+                        <button type="button" id="header-logout-btn" title="ออกจากระบบ / สลับอีเมล"
+                            class="p-2 rounded-xl bg-white/10 hover:bg-rose-500/80 border border-white/15 text-emerald-100 hover:text-white transition-all">
+                            <i data-lucide="log-out" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Mobile Nav Tabs -->
+                <nav class="md:hidden pb-3 grid grid-cols-2 gap-2" aria-label="เมนูหลักมือถือ">
+                    <button type="button" id="nav-daily-mobile" onclick="switchView('daily')"
+                        class="nav-tab-active inline-flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-semibold transition-all">
+                        <i data-lucide="calendar-check-2" class="w-4 h-4"></i>
+                        <span>แพลนรายวัน</span>
+                    </button>
+                    <button type="button" id="nav-weekly-mobile" onclick="switchView('weekly')"
+                        class="nav-tab-inactive inline-flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-semibold transition-all">
+                        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                        <span>กราฟรายสัปดาห์</span>
+                    </button>
+                </nav>
+            </div>
+        </header>
+
+        <!-- ======================================================== -->
+        <!-- VIEW 1: DAILY PLANNER                                    -->
+        <!-- ======================================================== -->
+        <div id="daily-view" class="flex-1 animate-fade-up">
+            <!-- Sub-Header Banner with Date / Province / Geolocation -->
+            <section class="bg-islamic-pattern text-white pb-6 pt-3 sm:pt-4 border-t border-white/10 shadow-md">
+                <div class="max-w-5xl mx-auto px-4 sm:px-6">
+                    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
+                        <div>
+                            <p class="text-xs text-gold-300 font-medium flex items-center gap-1.5 mb-1">
+                                <i data-lucide="moon-star" class="w-3.5 h-3.5"></i>
+                                <span>ตารางชีวิตประจำวันตามเวลาละหมาด</span>
+                            </p>
+                            <h2 id="thai-date-display" class="text-xl sm:text-2xl font-bold tracking-tight text-white">กำลังโหลดวันที่...</h2>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <div id="api-status-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-800/80 border border-emerald-700/60 text-xs text-emerald-100">
+                                <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                                <span>กำลังโหลดเวลาละหมาด...</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Controls Bar -->
+                    <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3.5 sm:p-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+                        <!-- Date Picker with Prev/Next -->
+                        <div class="md:col-span-5">
+                            <label for="date-picker" class="text-xs font-medium text-emerald-100 mb-1.5 flex items-center justify-between">
+                                <span class="flex items-center gap-1.5">
+                                    <i data-lucide="calendar" class="w-3.5 h-3.5 text-gold-400"></i>
+                                    วันที่วางแผน
+                                </span>
+                                <button type="button" id="today-btn" class="text-[11px] text-gold-300 hover:text-yellow-100 underline underline-offset-2 transition-colors">
+                                    กลับไปวันนี้
+                                </button>
+                            </label>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" id="prev-day-btn" title="วันก่อนหน้า"
+                                    class="p-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white transition-colors shrink-0">
+                                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                                </button>
+                                <input type="date" id="date-picker"
+                                    class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white text-gray-900 text-sm font-medium border border-transparent focus:border-gold-400 focus:ring-2 focus:ring-gold-400/50 outline-none transition-all shadow-sm">
+                                <button type="button" id="next-day-btn" title="วันถัดไป"
+                                    class="p-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white transition-colors shrink-0">
+                                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Province Selector -->
+                        <div class="md:col-span-4">
+                            <label for="province-select" class="block text-xs font-medium text-emerald-100 mb-1.5 flex items-center gap-1.5">
+                                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-gold-400"></i>
+                                จังหวัดในประเทศไทย
+                            </label>
+                            <select id="province-select"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-white text-gray-900 text-sm font-medium border border-transparent focus:border-gold-400 focus:ring-2 focus:ring-gold-400/50 outline-none transition-all shadow-sm">
+                            </select>
+                        </div>
+
+                        <!-- Geolocation Button -->
+                        <div class="md:col-span-3">
+                            <button id="geo-btn" type="button"
+                                class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 active:scale-[0.98] text-emerald-950 font-semibold text-sm transition-all shadow-md">
+                                <i data-lucide="navigation" class="w-4 h-4"></i>
+                                <span>ดึงตำแหน่งปัจจุบัน</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Daily Main Content -->
+            <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-7 space-y-6">
+
+                <!-- Summary Overview Cards -->
+                <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-cream-200 flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+                            <i data-lucide="list-todo" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500">แพลนทั้งหมด</p>
+                            <p id="summary-total-plans" class="text-xl font-bold text-gray-900">0</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-cream-200 flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
+                            <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500">ทำเสร็จแล้ว</p>
+                            <p id="summary-completed-plans" class="text-xl font-bold text-teal-700">0 / 0</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-cream-200 flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
+                            <i data-lucide="clock" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500">เวลารวมที่วางแผน</p>
+                            <p id="summary-total-time" class="text-lg sm:text-xl font-bold text-gray-900">0 นาที</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-cream-200 flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center shrink-0">
+                            <i data-lucide="sunrise" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500">ชูรูก (ดวงอาทิตย์ขึ้น)</p>
+                            <p id="summary-sunrise" class="text-xl font-bold text-orange-700">--:--</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Daily Completion Progress Bar -->
+                <section class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-cream-200">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+                            <span class="text-sm font-semibold text-gray-800">ความคืบหน้าของวันที่เลือก</span>
+                            <span id="daily-goal-badge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-cream-100 text-gray-600 border border-cream-200">เป้าหมาย 80%</span>
+                        </div>
+                        <span id="daily-completion-pct" class="text-lg font-bold text-emerald-800">0%</span>
+                    </div>
+                    <div class="relative w-full h-3 bg-cream-200 rounded-full overflow-hidden">
+                        <div id="daily-progress-bar" class="progress-fill h-full rounded-full bg-gradient-to-r from-emerald-600 to-teal-500" style="width: 0%"></div>
+                        <div id="daily-goal-marker" class="absolute top-0 bottom-0 w-0.5 bg-gold-600/80" style="left: 80%" title="เป้าหมายรายวัน"></div>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mt-2 text-xs text-gray-500">
+                        <span id="daily-progress-detail">เพิ่มแพลนในแต่ละช่วงเวลาเพื่อเริ่มติดตามความสำเร็จ</span>
+                        <span id="daily-time-detail">เวลาที่ทำเสร็จ: 0 นาที</span>
+                    </div>
+                </section>
+
+                <!-- Compact Weekly Chart Preview Card (Right inside Daily Planner!) -->
+                <section class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-cream-200">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                        <div>
+                            <h3 class="text-base font-semibold text-emerald-950 flex items-center gap-2">
+                                <i data-lucide="bar-chart-3" class="w-4 h-4 text-gold-500"></i>
+                                สรุปกราฟรายสัปดาห์ (% ทำตามแผน)
+                            </h3>
+                            <p id="compact-week-subtitle" class="text-xs text-gray-500 mt-0.5">กำลังคำนวณ...</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <div class="bg-cream-100 p-0.5 rounded-xl border border-cream-200 inline-flex text-xs">
+                                <button type="button" data-metric="count" class="metric-toggle-btn px-2.5 py-1 rounded-lg font-medium transition-all bg-white text-emerald-900 shadow-sm">รายการ</button>
+                                <button type="button" data-metric="time" class="metric-toggle-btn px-2.5 py-1 rounded-lg font-medium transition-all text-gray-500 hover:text-gray-700">เวลา</button>
+                            </div>
+                            <button type="button" onclick="switchView('weekly')"
+                                class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold transition-colors">
+                                <span>ดูแบบละเอียด</span>
+                                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="compact-weekly-chart" class="w-full overflow-x-auto"></div>
+                    <p class="text-[11px] text-gray-400 mt-2 flex items-center gap-1.5">
+                        <i data-lucide="mouse-pointer-click" class="w-3.5 h-3.5"></i>
+                        คลิกที่แท่งวันใดก็ได้เพื่อสลับไปดูแพลนของวันนั้น
+                    </p>
+                </section>
+
+                <!-- Action Bar -->
+                <section class="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 sm:px-5 rounded-2xl border border-cream-200 shadow-sm">
+                    <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-gray-600 min-w-0">
+                        <i data-lucide="mail-check" class="w-4 h-4 text-emerald-700 shrink-0"></i>
+                        <span class="truncate">อีเมล <strong id="action-bar-user" class="text-emerald-900"></strong></span>
+                        <span id="sync-status-pill" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-cream-100 text-gray-600 border border-cream-200 shrink-0">
+                            โหมดในเครื่อง
+                        </span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="copy-text-btn" type="button"
+                            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-sm font-medium transition-colors shadow-sm active:scale-[0.98]">
+                            <i data-lucide="copy" class="w-4 h-4"></i>
+                            <span>คัดลอกแพลนวันนี้</span>
+                        </button>
+                        <button id="clear-day-btn" type="button"
+                            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-sm font-medium transition-colors active:scale-[0.98]">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            <span>ล้างแพลนวันนี้</span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Prayer Timeline Cards -->
+                <section id="prayer-timeline" class="space-y-5"></section>
+            </main>
+        </div>
+
+        <!-- ======================================================== -->
+        <!-- VIEW 2: WEEKLY ANALYTICS & CHART                         -->
+        <!-- ======================================================== -->
+        <div id="weekly-view" class="hidden flex-1 animate-fade-up">
+            <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+                <!-- Week Controls Banner -->
+                <section class="bg-white rounded-2xl p-5 shadow-sm border border-cream-200">
+                    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                        <div>
+                            <p class="text-xs font-medium text-gold-600 flex items-center gap-1.5 mb-1">
+                                <i data-lucide="trending-up" class="w-3.5 h-3.5"></i>
+                                รายงานความสม่ำเสมอรายสัปดาห์
+                            </p>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" id="prev-week-btn" class="p-2 rounded-xl bg-cream-100 hover:bg-cream-200 text-gray-700 transition-colors" title="สัปดาห์ก่อนหน้า">
+                                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                                </button>
+                                <h2 id="weekly-range-title" class="text-lg sm:text-xl font-bold text-emerald-950 min-w-[200px] text-center">กำลังโหลด...</h2>
+                                <button type="button" id="next-week-btn" class="p-2 rounded-xl bg-cream-100 hover:bg-cream-200 text-gray-700 transition-colors" title="สัปดาห์ถัดไป">
+                                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                                </button>
+                                <button type="button" id="this-week-btn" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold transition-colors">
+                                    สัปดาห์นี้
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <!-- Metric Switcher -->
+                            <div class="bg-cream-100 p-1 rounded-xl border border-cream-200 inline-flex text-xs">
+                                <button type="button" data-metric="count" class="metric-toggle-btn px-3 py-1.5 rounded-lg font-medium transition-all bg-white text-emerald-900 shadow-sm">ตามจำนวนแพลน</button>
+                                <button type="button" data-metric="time" class="metric-toggle-btn px-3 py-1.5 rounded-lg font-medium transition-all text-gray-500 hover:text-gray-700">ตามเวลา</button>
+                            </div>
+                            <button type="button" id="copy-weekly-btn"
+                                class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs sm:text-sm font-medium transition-colors shadow-sm">
+                                <i data-lucide="copy" class="w-4 h-4"></i>
+                                <span>คัดลอกสรุปสัปดาห์</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Weekly Goal Slider Bar -->
+                    <div class="mt-4 pt-4 border-t border-cream-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-center gap-2 text-xs sm:text-sm text-gray-600">
+                            <i data-lucide="target" class="w-4 h-4 text-gold-500"></i>
+                            <span>เส้นเป้าหมายรายวัน: <strong id="weekly-goal-label" class="text-emerald-900">80%</strong></span>
+                        </div>
+                        <div class="flex items-center gap-3 w-full sm:w-64">
+                            <span class="text-[11px] text-gray-400">50%</span>
+                            <input type="range" id="weekly-goal-slider" min="50" max="100" step="5" value="80" class="flex-1 gold-slider">
+                            <span class="text-[11px] text-gray-400">100%</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Weekly KPI Cards -->
+                <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-cream-200">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs text-gray-500">ค่าเฉลี่ยรายสัปดาห์</span>
+                            <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                                <i data-lucide="percent" class="w-4 h-4"></i>
+                            </span>
+                        </div>
+                        <p id="kpi-weekly-avg" class="text-2xl font-bold text-emerald-900">0%</p>
+                        <p id="kpi-weekly-active-days" class="text-[11px] text-gray-400 mt-1">จาก 0 วันที่มีแพลน</p>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-cream-200">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs text-gray-500">ทำสำเร็จทั้งสัปดาห์</span>
+                            <span class="w-8 h-8 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
+                                <i data-lucide="check-check" class="w-4 h-4"></i>
+                            </span>
+                        </div>
+                        <p id="kpi-weekly-done" class="text-2xl font-bold text-teal-700">0 / 0</p>
+                        <p id="kpi-weekly-time" class="text-[11px] text-gray-400 mt-1">เวลาเสร็จ 0 นาที</p>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-cream-200">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs text-gray-500">วันที่ทำได้ดีที่สุด</span>
+                            <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                                <i data-lucide="award" class="w-4 h-4"></i>
+                            </span>
+                        </div>
+                        <p id="kpi-best-day" class="text-xl font-bold text-gray-900">-</p>
+                        <p id="kpi-best-day-pct" class="text-[11px] text-amber-700 font-medium mt-1">ยังไม่มีข้อมูล</p>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-cream-200">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs text-gray-500">ความต่อเนื่อง (Streak)</span>
+                            <span class="w-8 h-8 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center">
+                                <i data-lucide="flame" class="w-4 h-4"></i>
+                            </span>
+                        </div>
+                        <p id="kpi-streak" class="text-2xl font-bold text-orange-600">0 วัน</p>
+                        <p class="text-[11px] text-gray-400 mt-1">ทำสำเร็จ ≥ 50% ต่อเนื่อง</p>
+                    </div>
+                </section>
+
+                <!-- Full Interactive Weekly Bar Chart -->
+                <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-cream-200">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                        <div>
+                            <h3 class="text-base sm:text-lg font-bold text-emerald-950 flex items-center gap-2">
+                                <i data-lucide="bar-chart-3" class="w-5 h-5 text-gold-500"></i>
+                                กราฟเปอร์เซ็นต์การทำตามแผนรายวัน (จันทร์ – อาทิตย์)
+                            </h3>
+                            <p id="full-chart-desc" class="text-xs text-gray-500 mt-0.5">ชี้ที่แท่งเพื่อดูรายละเอียด หรือคลิกเพื่อเปิดแพลนของวันนั้น</p>
+                        </div>
+                        <!-- Legend -->
+                        <div class="flex flex-wrap items-center gap-3 text-[11px] text-gray-600">
+                            <span class="inline-flex items-center gap-1.5">
+                                <span class="w-3 h-3 rounded bg-emerald-600"></span>ถึงเป้าหมาย
+                            </span>
+                            <span class="inline-flex items-center gap-1.5">
+                                <span class="w-3 h-3 rounded bg-gold-400"></span>50% ขึ้นไป
+                            </span>
+                            <span class="inline-flex items-center gap-1.5">
+                                <span class="w-3 h-3 rounded bg-orange-500"></span>ต่ำกว่า 50%
+                            </span>
+                            <span class="inline-flex items-center gap-1.5">
+                                <span class="w-4 border-t-2 border-dashed border-gold-500"></span>เป้าหมาย
+                            </span>
+                        </div>
+                    </div>
+
+                    <div id="full-weekly-chart" class="w-full overflow-x-auto pb-2"></div>
+                </section>
+
+                <!-- Breakdown Grid: Prayer Slots + Daily Table -->
+                <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <!-- Per Prayer Slot Breakdown -->
+                    <div class="lg:col-span-5 bg-white rounded-2xl p-5 shadow-sm border border-cream-200">
+                        <h3 class="text-base font-bold text-emerald-950 flex items-center gap-2 mb-4">
+                            <i data-lucide="clock-4" class="w-4 h-4 text-gold-500"></i>
+                            ความสม่ำเสมอตามช่วงละหมาด
+                        </h3>
+                        <div id="weekly-slot-breakdown" class="space-y-4"></div>
+                    </div>
+
+                    <!-- Daily Table -->
+                    <div class="lg:col-span-7 bg-white rounded-2xl p-5 shadow-sm border border-cream-200 overflow-hidden">
+                        <h3 class="text-base font-bold text-emerald-950 flex items-center gap-2 mb-4">
+                            <i data-lucide="table-2" class="w-4 h-4 text-gold-500"></i>
+                            ตารางสรุปรายวันในสัปดาห์
+                        </h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-cream-200 text-xs text-gray-500">
+                                        <th class="py-2.5 pr-3 font-medium">วัน</th>
+                                        <th class="py-2.5 px-2 font-medium text-center">รายการ</th>
+                                        <th class="py-2.5 px-2 font-medium text-center">เวลาเสร็จ</th>
+                                        <th class="py-2.5 px-2 font-medium text-right">% สำเร็จ</th>
+                                        <th class="py-2.5 pl-2 font-medium text-right">จัดการ</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="weekly-daily-table" class="divide-y divide-cream-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <!-- Footer -->
+        <footer class="mt-auto border-t border-cream-200 bg-white/70 py-5 px-4 text-center text-xs text-gray-500 space-y-1.5">
+            <p><strong class="text-emerald-900">ProdPlanner</strong> (Productive Planner) • วางแผนชีวิตตามเวลาละหมาดพร้อมกราฟติดตามผลรายสัปดาห์</p>
+            <p class="text-gray-400">เวลาละหมาดอ้างอิงจาก Aladhan API (สิงคโปร์-ไทย) พร้อมระบบคำนวณดาราศาสตร์สำรอง</p>
+            <div class="pt-1 flex items-center justify-center gap-3">
+                <button type="button" onclick="openPrivacyModal()" class="inline-flex items-center gap-1 text-emerald-800 font-semibold hover:underline">
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                    นโยบายความเป็นส่วนตัว
+                </button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Firebase Compat SDK (ทำงานแบบฟรี Spark Plan เมื่อตั้งค่าใน firebase-config.js) -->
+    <script src="https://www.gstatic.com/firebasejs/11.0.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.0.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore-compat.js"></script>
+    <script>
+// ============================================================
+// ตั้งค่า Firebase (ฟรี Spark Plan ไม่ต้องผูกบัตรเครดิต)
+// ============================================================
+// วิธีใช้งาน:
+// 1. เปิดอ่านไฟล์ SETUP_FIREBASE.md ในโฟลเดอร์นี้
+// 2. เปิด Authentication (Email/Password และ Google) + Cloud Firestore
+// 3. วางกฎความปลอดภัยจากไฟล์ firestore.rules ใน Firestore → Rules → Publish
+// 4. เพิ่มโดเมน GitHub Pages ของคุณ (เช่น username.github.io) ใน
+//    Authentication → Settings → Authorized domains
+// ============================================================
+
+window.PRODPLANNER_FIREBASE_CONFIG = {
+    apiKey: "AIzaSyCuFyzNNdlZkGDIOrniaztFE8ovn5USl_k",
+    authDomain: "prodplanner.firebaseapp.com",
+    projectId: "prodplanner",
+    storageBucket: "prodplanner.firebasestorage.app",
+    messagingSenderId: "706780783107",
+    appId: "1:706780783107:web:398b48e1be29fbb66d2436",
+    measurementId: "G-MN713QSHYG"
+};
+
+    </script>
+    <script>
+// ============================================================
+// ProdPlanner — Productive Planner (Prayer Time Daily & Weekly)
+// ============================================================
+
+const STORAGE_KEYS = {
+    USERS: 'prodplanner_v1_users',
+    SESSION: 'prodplanner_v1_session',
+    PLAN_PREFIX: 'prodplanner_v1_plans_'
+};
+
+const DEMO_USER_ID = 'demo_prodplanner_user';
+const DEMO_USERNAME = 'demo@prodplanner.local';
+
+const THAI_PROVINCES = [
+    { id: 'narathiwat', name: 'นราธิวาส', region: 'ใต้', lat: 6.4255, lon: 101.8253 },
+    { id: 'pattani', name: 'ปัตตานี', region: 'ใต้', lat: 6.8695, lon: 101.2505 },
+    { id: 'yala', name: 'ยะลา', region: 'ใต้', lat: 6.5411, lon: 101.2804 },
+    { id: 'songkhla', name: 'สงขลา (หาดใหญ่)', region: 'ใต้', lat: 7.0086, lon: 100.4747 },
+    { id: 'satun', name: 'สตูล', region: 'ใต้', lat: 6.6238, lon: 100.0674 },
+    { id: 'trang', name: 'ตรัง', region: 'ใต้', lat: 7.5594, lon: 99.6114 },
+    { id: 'phatthalung', name: 'พัทลุง', region: 'ใต้', lat: 7.6167, lon: 100.0740 },
+    { id: 'nakhonsithammarat', name: 'นครศรีธรรมราช', region: 'ใต้', lat: 8.4304, lon: 99.9631 },
+    { id: 'krabi', name: 'กระบี่', region: 'ใต้', lat: 8.0863, lon: 98.9063 },
+    { id: 'phuket', name: 'ภูเก็ต', region: 'ใต้', lat: 7.8804, lon: 98.3923 },
+    { id: 'suratthani', name: 'สุราษฎร์ธานี', region: 'ใต้', lat: 9.1382, lon: 99.3217 },
+    { id: 'bangkok', name: 'กรุงเทพมหานคร', region: 'กลาง', lat: 13.7563, lon: 100.5018 },
+    { id: 'nonthaburi', name: 'นนทบุรี', region: 'กลาง', lat: 13.8591, lon: 100.5217 },
+    { id: 'ayutthaya', name: 'พระนครศรีอยุธยา', region: 'กลาง', lat: 14.3692, lon: 100.5877 },
+    { id: 'chonburi', name: 'ชลบุรี (พัทยา)', region: 'ตะวันออก', lat: 13.3611, lon: 100.9847 },
+    { id: 'rayong', name: 'ระยอง', region: 'ตะวันออก', lat: 12.6814, lon: 101.2816 },
+    { id: 'chiangmai', name: 'เชียงใหม่', region: 'เหนือ', lat: 18.7883, lon: 98.9853 },
+    { id: 'chiangrai', name: 'เชียงราย', region: 'เหนือ', lat: 19.9105, lon: 99.8406 },
+    { id: 'khonkaen', name: 'ขอนแก่น', region: 'อีสาน', lat: 16.4322, lon: 102.8236 },
+    { id: 'korat', name: 'นครราชสีมา', region: 'อีสาน', lat: 14.9799, lon: 102.0978 },
+    { id: 'ubon', name: 'อุบลราชธานี', region: 'อีสาน', lat: 15.2448, lon: 104.8473 }
+];
+
+const PRAYER_SLOTS = [
+    { key: 'Fajr', thaiName: 'ซุบฮิ / ฟัจญ์ร', arName: 'الفجر', icon: 'sunrise', accent: 'from-teal-800 to-emerald-900', barColor: 'bg-teal-600', nextKey: 'Dhuhr' },
+    { key: 'Dhuhr', thaiName: 'ซุฮ์ริ', arName: 'الظهر', icon: 'sun', accent: 'from-emerald-800 to-teal-700', barColor: 'bg-emerald-600', nextKey: 'Asr' },
+    { key: 'Asr', thaiName: 'อัศริ', arName: 'العصر', icon: 'cloud-sun', accent: 'from-amber-700 to-yellow-700', barColor: 'bg-amber-500', nextKey: 'Maghrib' },
+    { key: 'Maghrib', thaiName: 'มัฆริบ', arName: 'المغرب', icon: 'sunset', accent: 'from-orange-800 to-rose-900', barColor: 'bg-orange-600', nextKey: 'Isha' },
+    { key: 'Isha', thaiName: 'อิชาอ์', arName: 'العشاء', icon: 'moon', accent: 'from-slate-800 to-emerald-950', barColor: 'bg-slate-700', nextKey: 'Fajr_Next' }
+];
+
+const THAI_DAY_SHORT = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
+const THAI_DAY_FULL = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+const THAI_MONTH_SHORT = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+
+// ============================================================
+// Application State & Optional Firebase Cloud Backend
+// ============================================================
+let cloud = {
+    enabled: false,
+    app: null,
+    auth: null,
+    db: null,
+    googleProvider: null,
+    authListenerBound: false
+};
+
+let state = {
+    currentUser: null,
+    activeView: 'daily', // 'daily' | 'weekly'
+    date: getTodayDateStr(),
+    weekStartDate: getWeekStartDate(getTodayDateStr()),
+    chartMetric: 'count', // 'count' | 'time'
+    provinceId: 'narathiwat',
+    prayerTimes: null,
+    plans: {},
+    dataSource: 'api',
+    prayerCache: {} // cache key: `${date}_${provinceId}`
+};
+
+function isFirebaseConfigured() {
+    const cfg = window.PRODPLANNER_FIREBASE_CONFIG;
+    return Boolean(
+        window.firebase &&
+        cfg &&
+        typeof cfg.apiKey === 'string' && cfg.apiKey.trim().length > 5 &&
+        typeof cfg.authDomain === 'string' && cfg.authDomain.trim().length > 5 &&
+        typeof cfg.projectId === 'string' && cfg.projectId.trim().length > 2
+    );
+}
+
+function isCloudUser(user) {
+    return Boolean(cloud.enabled && user && user.id !== DEMO_USER_ID && user.provider === 'firebase');
+}
+
+function setSyncPill(mode) {
+    const pill = document.getElementById('sync-status-pill');
+    if (!pill) return;
+    if (mode === 'syncing') {
+        pill.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200 shrink-0';
+        pill.textContent = 'กำลังซิงก์คลาวด์...';
+    } else if (mode === 'synced') {
+        pill.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-800 border border-emerald-200 shrink-0';
+        pill.textContent = 'ซิงก์คลาวด์แล้ว';
+    } else if (mode === 'error') {
+        pill.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-rose-50 text-rose-700 border border-rose-200 shrink-0';
+        pill.textContent = 'บันทึกในเครื่อง (ออฟไลน์)';
+    } else {
+        pill.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-cream-100 text-gray-600 border border-cream-200 shrink-0';
+        pill.textContent = 'โหมดในเครื่อง';
+    }
+}
+
+function mapFirebaseError(err) {
+    const code = err?.code || '';
+    if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+        return 'อีเมลหรือรหัสผ่านไม่ถูกต้อง';
+    }
+    if (code === 'auth/email-already-in-use') {
+        return 'อีเมลนี้ถูกสมัครไว้แล้ว กรุณาสลับไปหน้าเข้าสู่ระบบ';
+    }
+    if (code === 'auth/weak-password') {
+        return 'รหัสผ่านต้องมีความยาวอย่างน้อย 6 ตัวอักษรสำหรับระบบคลาวด์';
+    }
+    if (code === 'auth/invalid-email') {
+        return 'รูปแบบอีเมลไม่ถูกต้อง';
+    }
+    if (code === 'auth/popup-closed-by-user') {
+        return 'ปิดหน้าต่างล็อกอิน Google ก่อนเสร็จสิ้น';
+    }
+    if (code === 'auth/unauthorized-domain') {
+        return 'โดเมนนี้ยังไม่ได้รับอนุญาต กรุณาเพิ่มโดเมนใน Firebase Authentication → Settings → Authorized domains';
+    }
+    if (code === 'auth/operation-not-supported-in-this-environment') {
+        return 'Google Sign-In ต้องเปิดผ่าน https:// หรือ http://localhost (ไม่รองรับ file:// โดยตรง)';
+    }
+    if (code === 'auth/too-many-requests') {
+        return 'ลองเข้าสู่ระบบถี่เกินไป กรุณารอสักครู่แล้วลองใหม่';
+    }
+    if (code === 'auth/requires-recent-login') {
+        return 'เพื่อความปลอดภัย กรุณาออกจากระบบแล้วล็อกอินใหม่ก่อนลบบัญชี';
+    }
+    return err?.message || 'เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณาลองใหม่อีกครั้ง';
+}
+
+function normalizeDayPlans(rawObj) {
+    const normalized = emptyDayPlans();
+    if (!rawObj || typeof rawObj !== 'object') return normalized;
+    PRAYER_SLOTS.forEach(s => {
+        normalized[s.key] = Array.isArray(rawObj[s.key]) ? rawObj[s.key] : [];
+    });
+    return normalized;
+}
+
+async function syncDayPlansToCloud(uid, dateStr, plansObj) {
+    if (!cloud.enabled || !cloud.db) return;
+    setSyncPill('syncing');
+    try {
+        await cloud.db.collection('users').doc(uid).collection('plans').doc(dateStr).set({
+            slots: plansObj,
+            updatedAt: window.firebase.firestore.FieldValue.serverTimestamp()
+        });
+        setSyncPill('synced');
+    } catch {
+        setSyncPill('error');
+    }
+}
+
+async function syncProfileToCloud(user) {
+    if (!isCloudUser(user) || !cloud.db) return;
+    try {
+        await cloud.db.collection('users').doc(user.id).set({
+            displayName: user.displayName,
+            email: user.email,
+            photoURL: user.photoURL || '',
+            defaultProvinceId: user.defaultProvinceId || 'narathiwat',
+            goalPct: Number(user.goalPct) || 80,
+            updatedAt: window.firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+    } catch {
+        // Keep local update smoothly if offline
+    }
+}
+
+async function loadCloudUserAndPlans(fbUser, defaultProvinceOverride) {
+    const uid = fbUser.uid;
+    const email = (fbUser.email || '').toLowerCase();
+    const fallbackName = fbUser.displayName || (email.includes('@') ? email.split('@')[0] : 'สมาชิก');
+
+    let userObj = {
+        id: uid,
+        username: email,
+        email,
+        displayName: fallbackName,
+        photoURL: fbUser.photoURL || '',
+        defaultProvinceId: defaultProvinceOverride || 'narathiwat',
+        goalPct: 80,
+        provider: 'firebase'
+    };
+
+    try {
+        const userRef = cloud.db.collection('users').doc(uid);
+        const snap = await userRef.get();
+        if (snap.exists) {
+            const data = snap.data() || {};
+            userObj.displayName = data.displayName || fallbackName;
+            userObj.defaultProvinceId = data.defaultProvinceId || userObj.defaultProvinceId;
+            userObj.goalPct = Number(data.goalPct) || 80;
+            userObj.photoURL = fbUser.photoURL || data.photoURL || '';
+        } else {
+            await userRef.set({
+                displayName: userObj.displayName,
+                email: userObj.email,
+                photoURL: userObj.photoURL,
+                defaultProvinceId: userObj.defaultProvinceId,
+                goalPct: userObj.goalPct,
+                createdAt: window.firebase.firestore.FieldValue.serverTimestamp()
+            });
+        }
+
+        const plansSnap = await userRef.collection('plans').get();
+        plansSnap.forEach(doc => {
+            const dateStr = doc.id;
+            if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+                const payload = doc.data() || {};
+                const normalized = normalizeDayPlans(payload.slots || payload);
+                savePlansForDate(uid, dateStr, normalized);
+            }
+        });
+        setSyncPill('synced');
+    } catch {
+        setSyncPill('error');
+    }
+
+    return userObj;
+}
+
+function initCloudBackend() {
+    if (!isFirebaseConfigured()) {
+        setSyncPill('local');
+        return false;
+    }
+
+    try {
+        cloud.app = window.firebase.apps.length
+            ? window.firebase.app()
+            : window.firebase.initializeApp(window.PRODPLANNER_FIREBASE_CONFIG);
+        cloud.auth = window.firebase.auth();
+        cloud.db = window.firebase.firestore();
+        cloud.googleProvider = new window.firebase.auth.GoogleAuthProvider();
+        cloud.enabled = true;
+
+        // Update Auth UI to Cloud Mode
+        const badge = document.getElementById('auth-mode-badge');
+        if (badge) {
+            badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-900 border border-emerald-200 text-[11px] font-semibold';
+            badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Cloud Sync (Firebase ฟรี)</span>`;
+        }
+        const hint = document.getElementById('auth-mode-hint');
+        if (hint) hint.textContent = 'ซิงก์ข้ามทุกอุปกรณ์อัตโนมัติ';
+
+        const googleWrap = document.getElementById('google-auth-wrapper');
+        if (googleWrap) googleWrap.classList.remove('hidden');
+
+        const forgotBtn = document.getElementById('forgot-password-btn');
+        if (forgotBtn) forgotBtn.classList.remove('hidden');
+
+        const recentBox = document.getElementById('recent-emails-box');
+        if (recentBox) recentBox.classList.add('hidden');
+
+        setSyncPill('synced');
+        return true;
+    } catch (err) {
+        console.warn('Firebase init skipped:', err);
+        cloud.enabled = false;
+        setSyncPill('local');
+        return false;
+    }
+}
+
+// ============================================================
+// General Utility Functions
+// ============================================================
+function refreshIcons(root) {
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons(root ? { root } : undefined);
+    }
+}
+
+function escapeHtml(str) {
+    return String(str ?? '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[m]);
+}
+
+function pad2(n) {
+    return String(n).padStart(2, '0');
+}
+
+function parseDateStr(dateStr) {
+    const [y, m, d] = dateStr.split('-').map(Number);
+    return new Date(y, m - 1, d);
+}
+
+function formatDateStr(dateObj) {
+    return `${dateObj.getFullYear()}-${pad2(dateObj.getMonth() + 1)}-${pad2(dateObj.getDate())}`;
+}
+
+function getTodayDateStr() {
+    return formatDateStr(new Date());
+}
+
+function addDays(dateStr, delta) {
+    const dt = parseDateStr(dateStr);
+    dt.setDate(dt.getDate() + delta);
+    return formatDateStr(dt);
+}
+
+// Monday as start of week (ISO week)
+function getWeekStartDate(dateStr) {
+    const dt = parseDateStr(dateStr);
+    const day = dt.getDay(); // 0=Sun..6=Sat
+    const diff = day === 0 ? -6 : 1 - day;
+    dt.setDate(dt.getDate() + diff);
+    return formatDateStr(dt);
+}
+
+function getWeekDates(weekStartStr) {
+    return Array.from({ length: 7 }, (_, i) => addDays(weekStartStr, i));
+}
+
+function formatThaiDate(dateStr) {
+    const dt = parseDateStr(dateStr);
+    return dt.toLocaleDateString('th-TH', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+    });
+}
+
+function formatShortThaiDate(dateStr) {
+    const dt = parseDateStr(dateStr);
+    return `${dt.getDate()} ${THAI_MONTH_SHORT[dt.getMonth()]}`;
+}
+
+function formatWeekRangeTitle(weekStartStr) {
+    const start = parseDateStr(weekStartStr);
+    const end = parseDateStr(addDays(weekStartStr, 6));
+    const startBuddhist = start.getFullYear() + 543;
+    const endBuddhist = end.getFullYear() + 543;
+    if (start.getMonth() === end.getMonth() && start.getFullYear() === end.getFullYear()) {
+        return `${start.getDate()} – ${end.getDate()} ${THAI_MONTH_SHORT[end.getMonth()]} ${endBuddhist}`;
+    }
+    if (start.getFullYear() === end.getFullYear()) {
+        return `${start.getDate()} ${THAI_MONTH_SHORT[start.getMonth()]} – ${end.getDate()} ${THAI_MONTH_SHORT[end.getMonth()]} ${endBuddhist}`;
+    }
+    return `${start.getDate()} ${THAI_MONTH_SHORT[start.getMonth()]} ${startBuddhist} – ${end.getDate()} ${THAI_MONTH_SHORT[end.getMonth()]} ${endBuddhist}`;
+}
+
+function timeToMinutes(hhmm) {
+    const [h, m] = hhmm.split(':').map(Number);
+    return h * 60 + m;
+}
+
+function formatDuration(totalMinutes) {
+    const mins = Math.max(0, Math.round(Number(totalMinutes) || 0));
+    if (mins <= 0) return '0 นาที';
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    if (h > 0 && m > 0) return `${h} ชม. ${m} นาที`;
+    if (h > 0) return `${h} ชม.`;
+    return `${m} นาที`;
+}
+
+function formatDurationShort(totalMinutes) {
+    const mins = Math.max(0, Math.round(Number(totalMinutes) || 0));
+    if (mins <= 0) return '0 น.';
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    if (h > 0 && m > 0) return `${h}ช.${m}น.`;
+    if (h > 0) return `${h} ชม.`;
+    return `${m} น.`;
+}
+
+function getInitials(name) {
+    const trimmed = String(name || 'U').trim();
+    if (!trimmed) return 'U';
+    const parts = trimmed.split(/\s+/);
+    if (parts.length >= 2) {
+        return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+    return trimmed.slice(0, 2).toUpperCase();
+}
+
+function getUserGoal() {
+    return Number(state.currentUser?.goalPct) || 80;
+}
+
+async function copyTextToClipboard(text, successMsg) {
+    try {
+        if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+            showToast(successMsg);
+            return;
+        }
+    } catch {
+        // fallback below
+    }
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+        document.execCommand('copy');
+        showToast(successMsg);
+    } catch {
+        showToast('ไม่สามารถคัดลอกได้อัตโนมัติ', 'error');
+    }
+    document.body.removeChild(ta);
+}
+
+// ============================================================
+// Hashing & Authentication Storage
+// ============================================================
+function generateSalt() {
+    if (window.crypto && window.crypto.getRandomValues) {
+        const arr = new Uint8Array(12);
+        window.crypto.getRandomValues(arr);
+        return Array.from(arr, b => b.toString(16).padStart(2, '0')).join('');
+    }
+    return Math.random().toString(36).slice(2) + Date.now().toString(36);
+}
+
+async function hashPassword(password, salt) {
+    const text = `${salt}:${password}:prodplanner_v1`;
+    if (window.crypto && window.crypto.subtle) {
+        try {
+            const encoder = new TextEncoder();
+            const data = encoder.encode(text);
+            const hashBuf = await window.crypto.subtle.digest('SHA-256', data);
+            return Array.from(new Uint8Array(hashBuf), b => b.toString(16).padStart(2, '0')).join('');
+        } catch {
+            // fallback below
+        }
+    }
+    // Simple deterministic fallback hash for contexts without subtle crypto
+    let h1 = 0xdeadbeef ^ text.length;
+    let h2 = 0x41c6ce57 ^ text.length;
+    for (let i = 0; i < text.length; i++) {
+        const ch = text.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');
+}
+
+function getUsers() {
+    try {
+        const raw = localStorage.getItem(STORAGE_KEYS.USERS);
+        const list = raw ? JSON.parse(raw) : [];
+        return Array.isArray(list) ? list : [];
+    } catch {
+        return [];
+    }
+}
+
+function saveUsers(users) {
+    localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+}
+
+function getActiveSession() {
+    try {
+        const local = localStorage.getItem(STORAGE_KEYS.SESSION);
+        if (local) return JSON.parse(local);
+        const sess = sessionStorage.getItem(STORAGE_KEYS.SESSION);
+        if (sess) return JSON.parse(sess);
+    } catch {
+        return null;
+    }
+    return null;
+}
+
+function saveSession(userId, remember = true) {
+    clearSession();
+    const payload = JSON.stringify({ userId, loginAt: new Date().toISOString() });
+    if (remember) {
+        localStorage.setItem(STORAGE_KEYS.SESSION, payload);
+    } else {
+        sessionStorage.setItem(STORAGE_KEYS.SESSION, payload);
+    }
+}
+
+function clearSession() {
+    localStorage.removeItem(STORAGE_KEYS.SESSION);
+    sessionStorage.removeItem(STORAGE_KEYS.SESSION);
+}
+
+// ============================================================
+// Plans Storage (isolated per user & date)
+// ============================================================
+function getPlanStorageKey(userId, dateStr) {
+    return `${STORAGE_KEYS.PLAN_PREFIX}${userId}_${dateStr}`;
+}
+
+function emptyDayPlans() {
+    const obj = {};
+    PRAYER_SLOTS.forEach(s => { obj[s.key] = []; });
+    return obj;
+}
+
+function getPlansForDate(userId, dateStr) {
+    try {
+        const raw = localStorage.getItem(getPlanStorageKey(userId, dateStr));
+        const parsed = raw ? JSON.parse(raw) : {};
+        const normalized = emptyDayPlans();
+        PRAYER_SLOTS.forEach(s => {
+            normalized[s.key] = Array.isArray(parsed[s.key]) ? parsed[s.key] : [];
+        });
+        return normalized;
+    } catch {
+        return emptyDayPlans();
+    }
+}
+
+function savePlansForDate(userId, dateStr, plansObj) {
+    localStorage.setItem(getPlanStorageKey(userId, dateStr), JSON.stringify(plansObj));
+}
+
+function hasAnyPlan(plansObj) {
+    return PRAYER_SLOTS.some(s => (plansObj[s.key] || []).length > 0);
+}
+
+function loadCurrentDayPlans() {
+    if (!state.currentUser) return;
+    state.plans = getPlansForDate(state.currentUser.id, state.date);
+}
+
+function saveCurrentDayPlans() {
+    if (!state.currentUser) return;
+    savePlansForDate(state.currentUser.id, state.date, state.plans);
+    if (isCloudUser(state.currentUser)) {
+        syncDayPlansToCloud(state.currentUser.id, state.date, state.plans);
+    }
+    updateDailySummaryAndProgress();
+    renderCompactWeeklyChart();
+    if (state.activeView === 'weekly') {
+        renderWeeklyAnalytics();
+    }
+}
+
+function getAllUserPlansMap(userId) {
+    const prefix = `${STORAGE_KEYS.PLAN_PREFIX}${userId}_`;
+    const result = {};
+    for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith(prefix)) {
+            const dateStr = key.slice(prefix.length);
+            if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+                result[dateStr] = getPlansForDate(userId, dateStr);
+            }
+        }
+    }
+    return result;
+}
+
+function deleteAllUserPlans(userId) {
+    const prefix = `${STORAGE_KEYS.PLAN_PREFIX}${userId}_`;
+    const toDelete = [];
+    for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith(prefix)) toDelete.push(key);
+    }
+    toDelete.forEach(k => localStorage.removeItem(k));
+}
+
+// Seed realistic Thai sample weekly data for Demo account
+function seedDemoDataIfNeeded() {
+    const users = getUsers();
+    let demoUser = users.find(u => u.id === DEMO_USER_ID);
+    if (!demoUser) {
+        demoUser = {
+            id: DEMO_USER_ID,
+            username: DEMO_USERNAME,
+            displayName: 'ตัวอย่าง (Demo)',
+            salt: 'demo',
+            passwordHash: 'demo_disabled_direct_login',
+            defaultProvinceId: 'narathiwat',
+            goalPct: 80,
+            createdAt: new Date().toISOString()
+        };
+        users.push(demoUser);
+        saveUsers(users);
+    }
+
+    const thisWeekStart = getWeekStartDate(getTodayDateStr());
+    const weekDates = getWeekDates(thisWeekStart);
+    const hasWeekData = weekDates.some(d => hasAnyPlan(getPlansForDate(DEMO_USER_ID, d)));
+    if (hasWeekData) return demoUser;
+
+    const todayStr = getTodayDateStr();
+    const templates = [
+        // Monday: 5/5 (100%)
+        {
+            Fajr: [{ title: 'อ่านอัลกุรอาน 1 ฮิซบ์', minutes: 30, done: true }, { title: 'เดินออกกำลังกายตอนเช้า', minutes: 30, done: true }],
+            Dhuhr: [{ title: 'เคลียร์งานสำคัญประจำวัน', minutes: 90, done: true }],
+            Asr: [{ title: 'อ่านหนังสือพัฒนาตนเอง', minutes: 45, done: true }],
+            Isha: [{ title: 'ทบทวนสรุปงานและวางแผนพรุ่งนี้', minutes: 25, done: true }]
+        },
+        // Tuesday: 4/5 (80%)
+        {
+            Fajr: [{ title: 'อ่านอัลกุรอานและซิกรุลลอฮ์', minutes: 30, done: true }],
+            Dhuhr: [{ title: 'ประชุมทีมและสรุปรายงาน', minutes: 120, done: true }, { title: 'ตอบอีเมลลูกค้า', minutes: 30, done: true }],
+            Asr: [{ title: 'เรียนคอร์สออนไลน์ 1 บท', minutes: 45, done: false }],
+            Maghrib: [{ title: 'ทานมื้อเย็นกับครอบครัว', minutes: 45, done: true }]
+        },
+        // Wednesday: 3/5 (60%)
+        {
+            Fajr: [{ title: 'อ่านอัลกุรอานยามเช้า', minutes: 25, done: true }],
+            Dhuhr: [{ title: 'ทำงานโปรเจกต์หลัก', minutes: 120, done: true }],
+            Asr: [{ title: 'ออกกำลังกาย/ยืดเหยียด', minutes: 40, done: false }],
+            Maghrib: [{ title: 'อ่านบทความภาษาอังกฤษ', minutes: 30, done: true }],
+            Isha: [{ title: 'จัดโต๊ะทำงานและเขียนบันทึก', minutes: 20, done: false }]
+        },
+        // Thursday: 4/4 (100%)
+        {
+            Fajr: [{ title: 'ซุบฮิ + ทบทวนอัลกุรอาน', minutes: 35, done: true }],
+            Dhuhr: [{ title: 'สะสางเอกสารและใบงาน', minutes: 90, done: true }],
+            Asr: [{ title: 'ซ้อมพรีเซนต์งาน', minutes: 45, done: true }],
+            Isha: [{ title: 'พักผ่อนอ่านหนังสือเบาๆ', minutes: 30, done: true }]
+        },
+        // Friday: 4/5 (80%)
+        {
+            Fajr: [{ title: 'อ่านซูเราะฮ์อัลกะฮ์ฟี', minutes: 35, done: true }],
+            Dhuhr: [{ title: 'ละหมาดวันศุกร์และเตรียมตัวล่วงหน้า', minutes: 60, done: true }],
+            Asr: [{ title: 'ขอดุอาอ์ยามเย็นและพักใจ', minutes: 30, done: true }],
+            Maghrib: [{ title: 'เยี่ยมญาติ/โทรคุยกับครอบครัว', minutes: 45, done: true }],
+            Isha: [{ title: 'สรุปเป้าหมายประจำสัปดาห์', minutes: 30, done: false }]
+        },
+        // Saturday: 2/5 (40%)
+        {
+            Fajr: [{ title: 'อ่านอัลกุรอานและดื่มกาแฟยามเช้า', minutes: 30, done: true }],
+            Dhuhr: [{ title: 'ทำความสะอาดบ้าน', minutes: 60, done: true }],
+            Asr: [{ title: 'วิ่งสวนสาธารณะ', minutes: 45, done: false }],
+            Maghrib: [{ title: 'ดูวิดีโอความรู้', minutes: 30, done: false }],
+            Isha: [{ title: 'วางแผนสัปดาห์หน้า', minutes: 30, done: false }]
+        },
+        // Sunday: 3/4 (75%)
+        {
+            Fajr: [{ title: 'อ่านอัลกุรอานยามเช้า', minutes: 30, done: true }],
+            Dhuhr: [{ title: 'เตรียมอาหาร/ซื้อของเข้าบ้าน', minutes: 90, done: true }],
+            Asr: [{ title: 'ทบทวนรายการงานวันจันทร์', minutes: 30, done: true }],
+            Isha: [{ title: 'เข้านอนตรงเวลา', minutes: 15, done: false }]
+        }
+    ];
+
+    weekDates.forEach((dateStr, idx) => {
+        // Keep future days slightly less completed if strictly after today
+        const isFuture = dateStr > todayStr;
+        const tpl = templates[idx];
+        const dayObj = emptyDayPlans();
+        PRAYER_SLOTS.forEach(s => {
+            const items = tpl[s.key] || [];
+            dayObj[s.key] = items.map((item, j) => ({
+                id: `demo_${dateStr}_${s.key}_${j}`,
+                title: item.title,
+                minutes: item.minutes,
+                note: j === 0 && s.key === 'Fajr' ? 'ข้อมูลตัวอย่างสำหรับทดลองดูกราฟรายสัปดาห์' : '',
+                done: isFuture ? false : item.done
+            }));
+        });
+        savePlansForDate(DEMO_USER_ID, dateStr, dayObj);
+    });
+
+    return demoUser;
+}
+
+// ============================================================
+// UI Feedback Helpers (Toast & Confirm Modal)
+// ============================================================
+function showToast(message, type = 'success') {
+    const container = document.getElementById('toast-container');
+    const toast = document.createElement('div');
+    const bgColor = type === 'error' ? 'bg-rose-600' : type === 'warning' ? 'bg-amber-600' : 'bg-emerald-800';
+    const iconName = type === 'error' ? 'x-circle' : type === 'warning' ? 'alert-circle' : 'check-circle';
+
+    toast.className = `${bgColor} text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium pointer-events-auto transform transition-all duration-300 translate-y-4 opacity-0`;
+    toast.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 shrink-0"></i><span>${escapeHtml(message)}</span>`;
+
+    container.appendChild(toast);
+    refreshIcons(toast);
+
+    requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-4', 'opacity-0');
+    });
+
+    setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+    }, 3000);
+}
+
+function showConfirm(title, message, onConfirm, confirmText = 'ยืนยัน', confirmClass = 'bg-rose-600 hover:bg-rose-700') {
+    const modal = document.getElementById('confirm-modal');
+    document.getElementById('confirm-title').textContent = title;
+    document.getElementById('confirm-message').textContent = message;
+
+    const okBtn = document.getElementById('confirm-ok-btn');
+    const cancelBtn = document.getElementById('confirm-cancel-btn');
+    okBtn.textContent = confirmText;
+    okBtn.className = `px-4 py-2 text-sm font-medium text-white rounded-xl transition-colors shadow-sm ${confirmClass}`;
+
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+
+    const cleanup = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        okBtn.onclick = null;
+        cancelBtn.onclick = null;
+    };
+
+    okBtn.onclick = () => {
+        cleanup();
+        onConfirm();
+    };
+    cancelBtn.onclick = cleanup;
+}
+
+// ============================================================
+// Prayer Times (Aladhan API + Astronomical Offline Fallback)
+// ============================================================
+function calculateOfflinePrayerTimes(dateStr, lat, lon, timezone = 7) {
+    const [y, m, d] = dateStr.split('-').map(Number);
+    const start = new Date(y, 0, 0);
+    const diff = new Date(y, m - 1, d) - start;
+    const dayOfYear = Math.floor(diff / (1000 * 60 * 60 * 24));
+
+    const deg2rad = deg => deg * Math.PI / 180;
+    const rad2deg = rad => rad * 180 / Math.PI;
+
+    const B = deg2rad((360 / 365) * (dayOfYear - 81));
+    const EoT = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);
+    const decl = deg2rad(23.45 * Math.sin(deg2rad((360 / 365) * (dayOfYear - 81))));
+    const latRad = deg2rad(lat);
+
+    const solarNoon = 12 + (timezone * 15 - lon) / 15 - EoT / 60;
+
+    const hourAngle = (angleDeg) => {
+        const cosH = (Math.sin(deg2rad(angleDeg)) - Math.sin(latRad) * Math.sin(decl)) /
+                     (Math.cos(latRad) * Math.cos(decl));
+        const clamped = Math.max(-1, Math.min(1, cosH));
+        return rad2deg(Math.acos(clamped)) / 15;
+    };
+
+    const asrAngle = rad2deg(Math.atan(1 / (1 + Math.tan(Math.abs(latRad - decl)))));
+
+    const formatTime = (hoursFloat) => {
+        let h = Math.floor(hoursFloat);
+        let min = Math.round((hoursFloat - h) * 60);
+        if (min === 60) { h += 1; min = 0; }
+        h = ((h % 24) + 24) % 24;
+        return `${pad2(h)}:${pad2(min)}`;
+    };
+
+    return {
+        Fajr: formatTime(solarNoon - hourAngle(-20)),
+        Sunrise: formatTime(solarNoon - hourAngle(-0.833)),
+        Dhuhr: formatTime(solarNoon + 0.033),
+        Asr: formatTime(solarNoon + hourAngle(asrAngle)),
+        Maghrib: formatTime(solarNoon + hourAngle(-0.833) + 0.033),
+        Isha: formatTime(solarNoon + hourAngle(-18))
+    };
+}
+
+async function fetchPrayerTimes() {
+    const province = THAI_PROVINCES.find(p => p.id === state.provinceId) || THAI_PROVINCES[0];
+    const cacheKey = `${state.date}_${province.id}`;
+    const badge = document.getElementById('api-status-badge');
+
+    if (state.prayerCache[cacheKey]) {
+        const cached = state.prayerCache[cacheKey];
+        state.prayerTimes = cached.timings;
+        state.dataSource = cached.source;
+        const dotColor = cached.source === 'api' ? 'bg-emerald-400' : 'bg-gold-400';
+        const label = cached.source === 'api' ? 'เชื่อมต่อ Aladhan API' : 'โหมดคำนวณออฟไลน์';
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full ${dotColor}"></span><span>${label} (${province.name})</span>`;
+        document.getElementById('summary-sunrise').textContent = state.prayerTimes.Sunrise;
+        renderTimeline();
+        return;
+    }
+
+    const [y, m, d] = state.date.split('-');
+    const apiDate = `${d}-${m}-${y}`;
+    badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span><span>กำลังโหลดเวลาละหมาด (${province.name})...</span>`;
+
+    try {
+        const url = `https://api.aladhan.com/v1/timings/${apiDate}?latitude=${province.lat}&longitude=${province.lon}&method=11`;
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 5000);
+        const res = await fetch(url, { signal: controller.signal });
+        clearTimeout(timeoutId);
+
+        if (!res.ok) throw new Error('API Error');
+        const json = await res.json();
+        const t = json.data.timings;
+
+        state.prayerTimes = {
+            Fajr: t.Fajr.slice(0, 5),
+            Sunrise: t.Sunrise.slice(0, 5),
+            Dhuhr: t.Dhuhr.slice(0, 5),
+            Asr: t.Asr.slice(0, 5),
+            Maghrib: t.Maghrib.slice(0, 5),
+            Isha: t.Isha.slice(0, 5)
+        };
+        state.dataSource = 'api';
+        state.prayerCache[cacheKey] = { timings: state.prayerTimes, source: 'api' };
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>เชื่อมต่อ Aladhan API (${province.name})</span>`;
+    } catch {
+        state.prayerTimes = calculateOfflinePrayerTimes(state.date, province.lat, province.lon, 7);
+        state.dataSource = 'offline';
+        state.prayerCache[cacheKey] = { timings: state.prayerTimes, source: 'offline' };
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-gold-400"></span><span>โหมดคำนวณออฟไลน์ (${province.name})</span>`;
+    }
+
+    document.getElementById('summary-sunrise').textContent = state.prayerTimes.Sunrise;
+    renderTimeline();
+}
+
+function getAvailableMinutes(slot) {
+    if (!state.prayerTimes) return 0;
+    const startMin = timeToMinutes(state.prayerTimes[slot.key]);
+    const endMin = slot.nextKey === 'Fajr_Next'
+        ? timeToMinutes(state.prayerTimes.Fajr) + 24 * 60
+        : timeToMinutes(state.prayerTimes[slot.nextKey]);
+    return Math.max(0, endMin - startMin);
+}
+
+function getCurrentPrayerKey() {
+    if (!state.prayerTimes) return null;
+    if (state.date !== getTodayDateStr()) return null;
+
+    const now = new Date();
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+
+    const f = timeToMinutes(state.prayerTimes.Fajr);
+    const d = timeToMinutes(state.prayerTimes.Dhuhr);
+    const a = timeToMinutes(state.prayerTimes.Asr);
+    const m = timeToMinutes(state.prayerTimes.Maghrib);
+    const i = timeToMinutes(state.prayerTimes.Isha);
+
+    if (nowMin >= f && nowMin < d) return 'Fajr';
+    if (nowMin >= d && nowMin < a) return 'Dhuhr';
+    if (nowMin >= a && nowMin < m) return 'Asr';
+    if (nowMin >= m && nowMin < i) return 'Maghrib';
+    return 'Isha';
+}
+
+// ============================================================
+// Statistics Engine (Daily & Weekly)
+// ============================================================
+function computeDayStats(plansObj) {
+    let totalPlans = 0;
+    let donePlans = 0;
+    let totalMinutes = 0;
+    let doneMinutes = 0;
+    const bySlot = {};
+
+    PRAYER_SLOTS.forEach(slot => {
+        const list = plansObj[slot.key] || [];
+        let sTotal = list.length;
+        let sDone = 0;
+        let sMin = 0;
+        let sDoneMin = 0;
+        list.forEach(p => {
+            const mins = Number(p.minutes) || 0;
+            sMin += mins;
+            if (p.done) {
+                sDone += 1;
+                sDoneMin += mins;
+            }
+        });
+        totalPlans += sTotal;
+        donePlans += sDone;
+        totalMinutes += sMin;
+        doneMinutes += sDoneMin;
+        bySlot[slot.key] = { total: sTotal, done: sDone, minutes: sMin, doneMinutes: sDoneMin };
+    });
+
+    const countPct = totalPlans > 0 ? Math.round((donePlans / totalPlans) * 100) : null;
+    const timePct = totalMinutes > 0 ? Math.round((doneMinutes / totalMinutes) * 100) : null;
+
+    return { totalPlans, donePlans, totalMinutes, doneMinutes, countPct, timePct, bySlot };
+}
+
+function getMetricPct(dayStat) {
+    return state.chartMetric === 'time' ? dayStat.timePct : dayStat.countPct;
+}
+
+function computeWeeklyStats(weekStartStr) {
+    const userId = state.currentUser.id;
+    const dates = getWeekDates(weekStartStr);
+    const slotTotals = {};
+    PRAYER_SLOTS.forEach(s => {
+        slotTotals[s.key] = { total: 0, done: 0, minutes: 0, doneMinutes: 0 };
+    });
+
+    let weekTotalPlans = 0;
+    let weekDonePlans = 0;
+    let weekTotalMinutes = 0;
+    let weekDoneMinutes = 0;
+    const activePcts = [];
+    let bestDay = null;
+
+    const days = dates.map(dateStr => {
+        const plans = getPlansForDate(userId, dateStr);
+        const stats = computeDayStats(plans);
+        const dt = parseDateStr(dateStr);
+        const pct = getMetricPct(stats);
+
+        weekTotalPlans += stats.totalPlans;
+        weekDonePlans += stats.donePlans;
+        weekTotalMinutes += stats.totalMinutes;
+        weekDoneMinutes += stats.doneMinutes;
+
+        PRAYER_SLOTS.forEach(s => {
+            slotTotals[s.key].total += stats.bySlot[s.key].total;
+            slotTotals[s.key].done += stats.bySlot[s.key].done;
+            slotTotals[s.key].minutes += stats.bySlot[s.key].minutes;
+            slotTotals[s.key].doneMinutes += stats.bySlot[s.key].doneMinutes;
+        });
+
+        if (pct !== null) {
+            activePcts.push(pct);
+            if (!bestDay || pct > bestDay.pct || (pct === bestDay.pct && stats.donePlans > bestDay.stats.donePlans)) {
+                bestDay = { dateStr, dayFull: THAI_DAY_FULL[dt.getDay()], pct, stats };
+            }
+        }
+
+        return {
+            dateStr,
+            dayShort: THAI_DAY_SHORT[dt.getDay()],
+            dayFull: THAI_DAY_FULL[dt.getDay()],
+            shortDate: `${dt.getDate()}/${dt.getMonth() + 1}`,
+            thaiShortDate: formatShortThaiDate(dateStr),
+            stats,
+            pct
+        };
+    });
+
+    const avgPct = activePcts.length > 0
+        ? Math.round(activePcts.reduce((a, b) => a + b, 0) / activePcts.length)
+        : 0;
+
+    return {
+        weekStartStr,
+        days,
+        activeDaysCount: activePcts.length,
+        avgPct,
+        weekTotalPlans,
+        weekDonePlans,
+        weekTotalMinutes,
+        weekDoneMinutes,
+        bestDay,
+        slotTotals,
+        streak: computeCurrentStreak(userId)
+    };
+}
+
+function computeCurrentStreak(userId) {
+    let streak = 0;
+    let cursor = getTodayDateStr();
+    // If today has no completed ≥50% yet, start counting from yesterday so an ongoing streak stays visible
+    const todayStat = computeDayStats(getPlansForDate(userId, cursor));
+    const todayPct = getMetricPct(todayStat);
+    if (todayPct === null || todayPct < 50) {
+        cursor = addDays(cursor, -1);
+    }
+
+    for (let i = 0; i < 365; i++) {
+        const stat = computeDayStats(getPlansForDate(userId, cursor));
+        const pct = getMetricPct(stat);
+        if (pct !== null && pct >= 50) {
+            streak += 1;
+            cursor = addDays(cursor, -1);
+        } else {
+            break;
+        }
+    }
+    return streak;
+}
+
+// ============================================================
+// Interactive SVG Weekly Completion Chart Renderer
+// ============================================================
+function getBarGradientId(pct, goal, uid) {
+    if (pct >= goal) return `url(#grad-emerald-${uid})`;
+    if (pct >= 50) return `url(#grad-gold-${uid})`;
+    if (pct > 0) return `url(#grad-orange-${uid})`;
+    return `url(#grad-rose-${uid})`;
+}
+
+function renderWeeklyChartSvg(containerId, weeklyData, options = {}) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+
+    const isCompact = Boolean(options.compact);
+    const uid = isCompact ? 'c' : 'f';
+    const goal = getUserGoal();
+    const todayStr = getTodayDateStr();
+
+    const width = 700;
+    const height = isCompact ? 195 : 285;
+    const padLeft = 44;
+    const padRight = 24;
+    const padTop = isCompact ? 26 : 34;
+    const padBottom = isCompact ? 46 : 56;
+    const plotW = width - padLeft - padRight;
+    const plotH = height - padTop - padBottom;
+    const slotW = plotW / 7;
+    const barW = Math.min(isCompact ? 46 : 54, slotW * 0.56);
+
+    const yForPct = (p) => padTop + plotH - (Math.max(0, Math.min(100, p)) / 100) * plotH;
+    const goalY = yForPct(goal);
+    const avgY = yForPct(weeklyData.avgPct);
+
+    const gridLevels = isCompact ? [0, 50, 100] : [0, 25, 50, 75, 100];
+    const gridLinesSvg = gridLevels.map(lvl => {
+        const y = yForPct(lvl);
+        return `
+            <line x1="${padLeft}" y1="${y}" x2="${width - padRight}" y2="${y}"
+                stroke="${lvl === 0 ? '#d6cdb6' : '#ede6d3'}" stroke-width="${lvl === 0 ? 1.5 : 1}" />
+            <text x="${padLeft - 8}" y="${y + 4}" text-anchor="end"
+                class="chart-svg-text" font-size="${isCompact ? 10 : 11}" fill="#9ca3af">${lvl}%</text>
+        `;
+    }).join('');
+
+    const barsSvg = weeklyData.days.map((day, idx) => {
+        const cx = padLeft + slotW * idx + slotW / 2;
+        const bx = cx - barW / 2;
+        const isToday = day.dateStr === todayStr;
+        const isSelected = day.dateStr === state.date;
+        const hasPlans = day.pct !== null;
+        const pct = hasPlans ? day.pct : 0;
+        const barTop = hasPlans ? yForPct(pct) : padTop + plotH;
+        const barH = hasPlans ? Math.max(pct === 0 ? 4 : 6, padTop + plotH - barTop) : 0;
+        const finalTop = hasPlans ? (padTop + plotH - barH) : (padTop + plotH);
+
+        const labelText = hasPlans ? `${pct}%` : '–';
+        const labelColor = !hasPlans ? '#9ca3af' : pct >= goal ? '#047857' : pct >= 50 ? '#a37e1c' : pct > 0 ? '#c2410c' : '#be123c';
+
+        const barVisual = hasPlans
+            ? `<rect class="chart-bar-rect" x="${bx}" y="${finalTop}" width="${barW}" height="${barH}" rx="8" ry="8" fill="${getBarGradientId(pct, goal, uid)}" />`
+            : `<rect x="${bx}" y="${padTop + plotH - 8}" width="${barW}" height="8" rx="4" fill="#f3efe3" stroke="#dfd6bf" stroke-dasharray="3 3" />`;
+
+        const pillBg = isSelected
+            ? `<rect x="${cx - 24}" y="${padTop + plotH + 8}" width="48" height="${isCompact ? 29 : 34}" rx="10" fill="#fef3c7" stroke="#d4af37" stroke-width="1.2" />`
+            : isToday
+                ? `<rect x="${cx - 24}" y="${padTop + plotH + 8}" width="48" height="${isCompact ? 29 : 34}" rx="10" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1" />`
+                : '';
+
+        return `
+            <g class="chart-bar-group ${isSelected ? 'chart-bar-selected' : ''}" tabindex="0" role="button"
+                aria-label="วัน${day.dayFull} ${day.thaiShortDate}: ${hasPlans ? `สำเร็จ ${pct}%` : 'ยังไม่มีแพลน'}"
+                data-date="${day.dateStr}"
+                data-idx="${idx}"
+                data-chart="${containerId}">
+                <!-- Hover Hit Area -->
+                <rect class="chart-bar-hit" x="${cx - slotW / 2 + 4}" y="${padTop - 16}" width="${slotW - 8}" height="${plotH + 16}" rx="10" fill="transparent" />
+                <!-- Background Track -->
+                <rect x="${bx}" y="${padTop}" width="${barW}" height="${plotH}" rx="8" fill="#f8f6ef" opacity="0.7" />
+                <!-- Bar -->
+                ${barVisual}
+                <!-- Value Label -->
+                <text x="${cx}" y="${Math.max(padTop - 4, finalTop - 7)}" text-anchor="middle"
+                    class="chart-svg-text" font-size="${isCompact ? 11.5 : 13}" font-weight="700" fill="${labelColor}">${labelText}</text>
+                <!-- X-Axis Pill & Label -->
+                ${pillBg}
+                <text x="${cx}" y="${padTop + plotH + 22}" text-anchor="middle"
+                    class="chart-svg-text" font-size="${isCompact ? 11 : 12}" font-weight="${isToday || isSelected ? '700' : '500'}"
+                    fill="${isSelected ? '#78350f' : isToday ? '#065f46' : '#374151'}">${day.dayShort}</text>
+                <text x="${cx}" y="${padTop + plotH + (isCompact ? 34 : 37)}" text-anchor="middle"
+                    class="chart-svg-text" font-size="${isCompact ? 9.5 : 10.5}" fill="#6b7280">${day.shortDate}</text>
+            </g>
+        `;
+    }).join('');
+
+    const goalLineSvg = `
+        <g pointer-events="none">
+            <line x1="${padLeft}" y1="${goalY}" x2="${width - padRight}" y2="${goalY}"
+                stroke="#c59b27" stroke-width="1.6" stroke-dasharray="5 4" />
+            <rect x="${width - padRight - 56}" y="${Math.max(2, goalY - 18)}" width="56" height="16" rx="8" fill="#fef3c7" stroke="#d4af37" stroke-width="0.9" />
+            <text x="${width - padRight - 28}" y="${Math.max(13, goalY - 7)}" text-anchor="middle"
+                class="chart-svg-text" font-size="9.5" font-weight="700" fill="#92400e">เป้า ${goal}%</text>
+        </g>
+    `;
+
+    const avgLineSvg = !isCompact && weeklyData.activeDaysCount > 0 ? `
+        <g pointer-events="none">
+            <line x1="${padLeft}" y1="${avgY}" x2="${width - padRight}" y2="${avgY}"
+                stroke="#0f766e" stroke-width="1.3" stroke-dasharray="2 3" opacity="0.7" />
+            <rect x="${padLeft + 4}" y="${Math.max(2, avgY - 17)}" width="64" height="16" rx="8" fill="#ccfbf1" stroke="#14b8a6" stroke-width="0.8" />
+            <text x="${padLeft + 36}" y="${Math.max(13, avgY - 6)}" text-anchor="middle"
+                class="chart-svg-text" font-size="9.5" font-weight="600" fill="#115e59">เฉลี่ย ${weeklyData.avgPct}%</text>
+        </g>
+    ` : '';
+
+    container.innerHTML = `
+        <svg viewBox="0 0 ${width} ${height}" class="w-full h-auto min-w-[440px] select-none" role="img" aria-label="กราฟแสดงเปอร์เซ็นต์การทำตามแผนรายสัปดาห์">
+            <defs>
+                <linearGradient id="grad-emerald-${uid}" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#10b981"/>
+                    <stop offset="100%" stop-color="#047857"/>
+                </linearGradient>
+                <linearGradient id="grad-gold-${uid}" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#e5c158"/>
+                    <stop offset="100%" stop-color="#b45309"/>
+                </linearGradient>
+                <linearGradient id="grad-orange-${uid}" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#fb923c"/>
+                    <stop offset="100%" stop-color="#ea580c"/>
+                </linearGradient>
+                <linearGradient id="grad-rose-${uid}" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#fb7185"/>
+                    <stop offset="100%" stop-color="#e11d48"/>
+                </linearGradient>
+            </defs>
+            ${gridLinesSvg}
+            ${barsSvg}
+            ${avgLineSvg}
+            ${goalLineSvg}
+        </svg>
+    `;
+
+    // Bind tooltip & click interactions
+    const groups = container.querySelectorAll('.chart-bar-group');
+    groups.forEach(group => {
+        const idx = Number(group.dataset.idx);
+        const day = weeklyData.days[idx];
+        const dateStr = day.dateStr;
+
+        const showTip = (clientX, clientY) => showChartTooltip(day, goal, clientX, clientY);
+        group.addEventListener('mouseenter', e => showTip(e.clientX, e.clientY));
+        group.addEventListener('mousemove', e => showTip(e.clientX, e.clientY));
+        group.addEventListener('mouseleave', hideChartTooltip);
+        group.addEventListener('focus', () => {
+            const rect = group.getBoundingClientRect();
+            showTip(rect.left + rect.width / 2, rect.top);
+        });
+        group.addEventListener('blur', hideChartTooltip);
+
+        const activateDay = () => {
+            hideChartTooltip();
+            jumpToDate(dateStr);
+        };
+        group.addEventListener('click', activateDay);
+        group.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                activateDay();
+            }
+        });
+    });
+}
+
+function showChartTooltip(day, goal, clientX, clientY) {
+    const tip = document.getElementById('chart-tooltip');
+    const st = day.stats;
+    const pct = day.pct;
+    const metricLabel = state.chartMetric === 'time' ? 'ตามเวลา' : 'ตามจำนวนรายการ';
+    const statusText = pct === null
+        ? '<span class="text-gray-300">ยังไม่ได้วางแผน</span>'
+        : pct >= goal
+            ? '<span class="text-emerald-300 font-semibold">🎉 ถึงเป้าหมายแล้ว</span>'
+            : pct >= 50
+                ? '<span class="text-gold-300 font-semibold">ทำได้ดี อีกนิดถึงเป้า!</span>'
+                : '<span class="text-orange-300 font-semibold">สู้ต่อได้อีก!</span>';
+
+    tip.innerHTML = `
+        <div class="font-semibold text-gold-300 mb-1">วัน${day.dayFull} ${day.thaiShortDate}</div>
+        <div class="flex justify-between gap-4">
+            <span class="text-emerald-100/80">ทำสำเร็จ (${metricLabel}):</span>
+            <span class="font-bold text-white">${pct === null ? '-' : `${pct}%`}</span>
+        </div>
+        <div class="flex justify-between gap-4">
+            <span class="text-emerald-100/80">รายการ:</span>
+            <span>${st.donePlans} / ${st.totalPlans}</span>
+        </div>
+        <div class="flex justify-between gap-4">
+            <span class="text-emerald-100/80">เวลา:</span>
+            <span>${formatDurationShort(st.doneMinutes)} / ${formatDurationShort(st.totalMinutes)}</span>
+        </div>
+        <div class="mt-1.5 pt-1 border-t border-white/15 flex items-center justify-between gap-2">
+            ${statusText}
+            <span class="text-[10px] text-emerald-200/70">คลิกเพื่อเปิด</span>
+        </div>
+    `;
+
+    tip.classList.remove('hidden', 'opacity-0');
+    const tipRect = tip.getBoundingClientRect();
+    let left = clientX + 14;
+    let top = clientY - tipRect.height - 14;
+
+    if (left + tipRect.width > window.innerWidth - 12) {
+        left = clientX - tipRect.width - 14;
+    }
+    if (left < 12) left = 12;
+    if (top < 12) top = clientY + 18;
+
+    tip.style.left = `${left}px`;
+    tip.style.top = `${top}px`;
+}
+
+function hideChartTooltip() {
+    const tip = document.getElementById('chart-tooltip');
+    tip.classList.add('opacity-0', 'hidden');
+}
+
+function syncMetricToggleButtons() {
+    document.querySelectorAll('.metric-toggle-btn').forEach(btn => {
+        const active = btn.dataset.metric === state.chartMetric;
+        if (active) {
+            btn.className = 'metric-toggle-btn px-3 py-1.5 rounded-lg font-semibold transition-all bg-white text-emerald-900 shadow-sm text-xs';
+        } else {
+            btn.className = 'metric-toggle-btn px-3 py-1.5 rounded-lg font-medium transition-all text-gray-500 hover:text-gray-700 text-xs';
+        }
+    });
+}
+
+function renderCompactWeeklyChart() {
+    if (!state.currentUser) return;
+    const wkStart = getWeekStartDate(state.date);
+    const data = computeWeeklyStats(wkStart);
+    const metricLabel = state.chartMetric === 'time' ? 'ตามเวลา' : 'ตามจำนวนรายการ';
+    document.getElementById('compact-week-subtitle').textContent =
+        `สัปดาห์ ${formatWeekRangeTitle(wkStart)} • ค่าเฉลี่ย ${data.avgPct}% (${metricLabel})`;
+    renderWeeklyChartSvg('compact-weekly-chart', data, { compact: true });
+}
+
+function renderWeeklyAnalytics() {
+    if (!state.currentUser) return;
+    const data = computeWeeklyStats(state.weekStartDate);
+    const goal = getUserGoal();
+
+    document.getElementById('weekly-range-title').textContent = formatWeekRangeTitle(state.weekStartDate);
+    document.getElementById('weekly-goal-label').textContent = `${goal}%`;
+    document.getElementById('weekly-goal-slider').value = goal;
+
+    // KPIs
+    document.getElementById('kpi-weekly-avg').textContent = `${data.avgPct}%`;
+    document.getElementById('kpi-weekly-active-days').textContent =
+        data.activeDaysCount > 0 ? `เฉลี่ยจาก ${data.activeDaysCount} วันที่มีแพลน` : 'ยังไม่มีแพลนในสัปดาห์นี้';
+
+    document.getElementById('kpi-weekly-done').textContent = `${data.weekDonePlans} / ${data.weekTotalPlans}`;
+    document.getElementById('kpi-weekly-time').textContent = `เวลาเสร็จ ${formatDuration(data.weekDoneMinutes)} / ${formatDuration(data.weekTotalMinutes)}`;
+
+    if (data.bestDay) {
+        document.getElementById('kpi-best-day').textContent = `วัน${data.bestDay.dayFull}`;
+        document.getElementById('kpi-best-day-pct').textContent = `${data.bestDay.pct}% (${formatShortThaiDate(data.bestDay.dateStr)})`;
+    } else {
+        document.getElementById('kpi-best-day').textContent = '-';
+        document.getElementById('kpi-best-day-pct').textContent = 'ยังไม่มีข้อมูล';
+    }
+
+    document.getElementById('kpi-streak').textContent = `${data.streak} วัน`;
+
+    const metricDesc = state.chartMetric === 'time' ? 'คำนวณจากเวลาที่ทำเสร็จ ÷ เวลารวมที่วางแผน' : 'คำนวณจากจำนวนรายการที่ทำเสร็จ ÷ จำนวนรายการทั้งหมด';
+    document.getElementById('full-chart-desc').textContent = `${metricDesc} • คลิกที่แท่งวันใดก็ได้เพื่อเปิดดูแพลน`;
+
+    // Full chart
+    renderWeeklyChartSvg('full-weekly-chart', data, { compact: false });
+
+    // Slot Breakdown
+    const slotBox = document.getElementById('weekly-slot-breakdown');
+    slotBox.innerHTML = PRAYER_SLOTS.map(slot => {
+        const s = data.slotTotals[slot.key];
+        const denom = state.chartMetric === 'time' ? s.minutes : s.total;
+        const num = state.chartMetric === 'time' ? s.doneMinutes : s.done;
+        const pct = denom > 0 ? Math.round((num / denom) * 100) : 0;
+        const subText = state.chartMetric === 'time'
+            ? `${formatDurationShort(s.doneMinutes)} / ${formatDurationShort(s.minutes)}`
+            : `${s.done} / ${s.total} รายการ`;
+
+        return `
+            <div>
+                <div class="flex items-center justify-between text-sm mb-1.5">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="w-7 h-7 rounded-lg bg-cream-100 text-emerald-800 flex items-center justify-center shrink-0">
+                            <i data-lucide="${slot.icon}" class="w-3.5 h-3.5"></i>
+                        </span>
+                        <span class="font-medium text-gray-800 truncate">${slot.thaiName}</span>
+                    </div>
+                    <div class="text-right shrink-0 ml-2">
+                        <span class="font-bold ${denom > 0 ? 'text-emerald-900' : 'text-gray-400'}">${denom > 0 ? `${pct}%` : '-'}</span>
+                        <span class="text-[11px] text-gray-400 ml-1.5">(${subText})</span>
+                    </div>
+                </div>
+                <div class="w-full h-2.5 bg-cream-200 rounded-full overflow-hidden">
+                    <div class="progress-fill h-full rounded-full ${denom > 0 ? slot.barColor : 'bg-transparent'}" style="width: ${denom > 0 ? pct : 0}%"></div>
+                </div>
+            </div>
+        `;
+    }).join('');
+
+    // Daily Table
+    const tbody = document.getElementById('weekly-daily-table');
+    const todayStr = getTodayDateStr();
+    tbody.innerHTML = data.days.map(day => {
+        const isToday = day.dateStr === todayStr;
+        const hasPlans = day.pct !== null;
+        const badgeCls = !hasPlans
+            ? 'bg-gray-100 text-gray-400'
+            : day.pct >= goal
+                ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                : day.pct >= 50
+                    ? 'bg-amber-50 text-amber-800 border border-amber-200'
+                    : 'bg-rose-50 text-rose-700 border border-rose-200';
+
+        return `
+            <tr class="${isToday ? 'bg-emerald-50/50' : 'hover:bg-cream-50/70'} transition-colors">
+                <td class="py-3 pr-3 whitespace-nowrap">
+                    <div class="flex items-center gap-2">
+                        <span class="font-medium text-gray-900">${day.dayShort} ${day.thaiShortDate}</span>
+                        ${isToday ? '<span class="px-1.5 py-0.5 text-[10px] font-bold bg-emerald-700 text-white rounded-md">วันนี้</span>' : ''}
+                    </div>
+                </td>
+                <td class="py-3 px-2 text-center text-xs text-gray-600 whitespace-nowrap">${day.stats.donePlans} / ${day.stats.totalPlans}</td>
+                <td class="py-3 px-2 text-center text-xs text-gray-600 whitespace-nowrap">${formatDurationShort(day.stats.doneMinutes)}</td>
+                <td class="py-3 px-2 text-right whitespace-nowrap">
+                    <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold ${badgeCls}">
+                        ${hasPlans ? `${day.pct}%` : 'ไม่มีแพลน'}
+                    </span>
+                </td>
+                <td class="py-3 pl-2 text-right whitespace-nowrap">
+                    <button type="button" onclick="jumpToDate('${day.dateStr}')"
+                        class="text-xs font-semibold text-emerald-800 hover:text-emerald-600 hover:underline">
+                        เปิดดู
+                    </button>
+                </td>
+            </tr>
+        `;
+    }).join('');
+
+    refreshIcons(document.getElementById('weekly-view'));
+}
+
+// ============================================================
+// Daily View Rendering
+// ============================================================
+function updateDailySummaryAndProgress() {
+    const stat = computeDayStats(state.plans);
+    const goal = getUserGoal();
+    const pct = getMetricPct(stat);
+    const displayPct = pct === null ? 0 : pct;
+
+    document.getElementById('summary-total-plans').textContent = stat.totalPlans;
+    document.getElementById('summary-completed-plans').textContent = `${stat.donePlans} / ${stat.totalPlans}`;
+    document.getElementById('summary-total-time').textContent = formatDuration(stat.totalMinutes);
+
+    document.getElementById('daily-goal-badge').textContent = `เป้าหมาย ${goal}%`;
+    document.getElementById('daily-goal-marker').style.left = `${goal}%`;
+    document.getElementById('daily-completion-pct').textContent = `${displayPct}%`;
+
+    const bar = document.getElementById('daily-progress-bar');
+    bar.style.width = `${displayPct}%`;
+    if (displayPct >= goal) {
+        bar.className = 'progress-fill h-full rounded-full bg-gradient-to-r from-emerald-600 to-teal-500';
+    } else if (displayPct >= 50) {
+        bar.className = 'progress-fill h-full rounded-full bg-gradient-to-r from-amber-500 to-yellow-400';
+    } else if (displayPct > 0) {
+        bar.className = 'progress-fill h-full rounded-full bg-gradient-to-r from-orange-500 to-amber-500';
+    } else {
+        bar.className = 'progress-fill h-full rounded-full bg-rose-400';
+    }
+
+    const detail = document.getElementById('daily-progress-detail');
+    if (stat.totalPlans === 0) {
+        detail.textContent = 'เพิ่มแพลนในแต่ละช่วงเวลาเพื่อเริ่มติดตามความสำเร็จ';
+    } else if (displayPct >= goal) {
+        detail.textContent = `ยอดเยี่ยม! คุณทำตามแผนสำเร็จเกินเป้าหมาย ${goal}% แล้ว`;
+    } else {
+        detail.textContent = `ทำสำเร็จแล้ว ${stat.donePlans} จาก ${stat.totalPlans} รายการ (คงเหลืออีก ${stat.totalPlans - stat.donePlans} รายการ)`;
+    }
+
+    document.getElementById('daily-time-detail').textContent =
+        `เวลาที่ทำเสร็จ: ${formatDuration(stat.doneMinutes)} / ${formatDuration(stat.totalMinutes)}`;
+}
+
+function renderTimeline() {
+    const container = document.getElementById('prayer-timeline');
+    if (!state.prayerTimes) return;
+
+    const currentKey = getCurrentPrayerKey();
+    container.innerHTML = '';
+
+    PRAYER_SLOTS.forEach(slot => {
+        const startTime = state.prayerTimes[slot.key];
+        const endTime = slot.nextKey === 'Fajr_Next'
+            ? `${state.prayerTimes.Fajr} (วันถัดไป)`
+            : state.prayerTimes[slot.nextKey];
+        const availMin = getAvailableMinutes(slot);
+        const slotPlans = state.plans[slot.key] || [];
+        const usedMin = slotPlans.reduce((sum, p) => sum + (Number(p.minutes) || 0), 0);
+        const doneCount = slotPlans.filter(p => p.done).length;
+        const donePct = slotPlans.length > 0 ? Math.round((doneCount / slotPlans.length) * 100) : null;
+        const timePercent = availMin > 0 ? Math.min(100, Math.round((usedMin / availMin) * 100)) : 0;
+        const isOver = usedMin > availMin;
+        const isCurrent = currentKey === slot.key;
+
+        const card = document.createElement('div');
+        card.className = `bg-white rounded-2xl shadow-sm border transition-all overflow-hidden ${
+            isCurrent ? 'border-gold-500 ring-2 ring-gold-400/30 shadow-md' : 'border-cream-200 hover:border-emerald-200'
+        }`;
+
+        const headerHtml = `
+            <div class="bg-gradient-to-r ${slot.accent} text-white px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-white/15 backdrop-blur-sm flex items-center justify-center shrink-0">
+                        <i data-lucide="${slot.icon}" class="w-5 h-5 text-gold-400"></i>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h3 class="text-base sm:text-lg font-semibold leading-tight">${slot.thaiName}</h3>
+                            <span class="text-xs text-white/75 font-light">${slot.arName}</span>
+                            ${isCurrent ? `<span class="px-2 py-0.5 text-[10px] font-bold bg-gold-400 text-emerald-950 rounded-full tracking-wide">ช่วงเวลาปัจจุบัน</span>` : ''}
+                            ${donePct !== null ? `<span class="px-2 py-0.5 text-[10px] font-semibold bg-white/20 text-white rounded-full">${doneCount}/${slotPlans.length} • ${donePct}%</span>` : ''}
+                        </div>
+                        <p class="text-xs text-white/80 mt-0.5 flex items-center gap-1.5">
+                            <span>${startTime} – ${endTime}</span>
+                            <span class="opacity-60">•</span>
+                            <span>ว่าง ${formatDuration(availMin)}</span>
+                        </p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <div class="text-2xl font-bold tracking-tight text-white leading-none">${startTime}</div>
+                    <div class="text-[11px] text-white/75 mt-1">น.</div>
+                </div>
+            </div>
+        `;
+
+        const progressHtml = `
+            <div class="px-4 sm:px-5 pt-3.5 pb-2 bg-cream-50/70 border-b border-cream-200/80">
+                <div class="flex items-center justify-between text-xs mb-1.5">
+                    <span class="font-medium ${isOver ? 'text-rose-600' : 'text-gray-600'}">
+                        ใช้ไป ${formatDuration(usedMin)} / ว่าง ${formatDuration(availMin)}
+                        ${isOver ? '<span class="ml-1 font-semibold">(เกินเวลาว่าง!)</span>' : ''}
+                    </span>
+                    <span class="font-semibold ${isOver ? 'text-rose-600' : 'text-emerald-800'}">
+                        ${availMin > 0 ? Math.round((usedMin / availMin) * 100) : 0}%
+                    </span>
+                </div>
+                <div class="w-full h-2 bg-cream-200 rounded-full overflow-hidden">
+                    <div class="progress-fill h-full rounded-full ${isOver ? 'bg-rose-500' : 'bg-emerald-600'}" style="width: ${timePercent}%"></div>
+                </div>
+            </div>
+        `;
+
+        const plansListHtml = slotPlans.length === 0
+            ? `<div class="text-center py-5 text-sm text-gray-400">ยังไม่มีแพลนในช่วงเวลานี้ — เพิ่มแพลนด้านล่างได้เลย</div>`
+            : slotPlans.map((plan, idx) => `
+                <div class="group flex items-start gap-3 p-3 rounded-xl border transition-all ${
+                    plan.done ? 'bg-cream-50/80 border-cream-200 opacity-80' : 'bg-white border-gray-100 hover:border-emerald-200 hover:shadow-sm'
+                }">
+                    <button type="button" onclick="togglePlan('${slot.key}', '${plan.id}')" aria-label="ทำเครื่องหมายว่าเสร็จแล้ว"
+                        class="mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
+                            plan.done
+                                ? 'bg-emerald-600 border-emerald-600 text-white check-done'
+                                : 'border-gray-300 hover:border-emerald-500 bg-white'
+                        }">
+                        ${plan.done ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+                    </button>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex flex-wrap items-baseline justify-between gap-2">
+                            <p class="text-sm font-medium ${plan.done ? 'line-through text-gray-400' : 'text-gray-800'}">
+                                <span class="text-emerald-700 font-semibold mr-1">${idx + 1}.</span>
+                                ${escapeHtml(plan.title)}
+                            </p>
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-100 shrink-0">
+                                <i data-lucide="timer" class="w-3 h-3"></i>
+                                ${formatDuration(plan.minutes)}
+                            </span>
+                        </div>
+                        ${plan.note ? `<p class="text-xs text-gray-500 mt-1 break-words">${escapeHtml(plan.note)}</p>` : ''}
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" onclick="openEditModal('${slot.key}', '${plan.id}')" title="แก้ไข"
+                            class="p-1.5 text-gray-400 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-colors">
+                            <i data-lucide="pencil" class="w-4 h-4"></i>
+                        </button>
+                        <button type="button" onclick="deletePlan('${slot.key}', '${plan.id}')" title="ลบ"
+                            class="p-1.5 text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+        const addFormHtml = `
+            <form onsubmit="addPlan(event, '${slot.key}')" class="mt-3 pt-3 border-t border-gray-100 flex flex-col sm:flex-row gap-2">
+                <input type="text" name="title" required placeholder="เพิ่มแพลนใหม่ (เช่น อ่านอัลกุรอาน, ทำงาน, ออกกำลังกาย)..."
+                    class="flex-1 px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-200 focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 outline-none text-sm transition-all">
+                <div class="flex items-center gap-2">
+                    <div class="flex items-center bg-gray-50 border border-gray-200 rounded-xl px-2.5 py-1.5">
+                        <input type="number" name="hours" min="0" max="12" value="0" aria-label="ชั่วโมง"
+                            class="w-10 bg-transparent text-center text-sm font-medium outline-none">
+                        <span class="text-xs text-gray-500 mr-1.5">ชม.</span>
+                        <input type="number" name="minutes" min="0" max="59" step="5" value="30" aria-label="นาที"
+                            class="w-10 bg-transparent text-center text-sm font-medium outline-none">
+                        <span class="text-xs text-gray-500">น.</span>
+                    </div>
+                    <button type="submit"
+                        class="px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-sm font-medium flex items-center gap-1.5 shrink-0 transition-colors shadow-sm active:scale-[0.98]">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>เพิ่ม</span>
+                    </button>
+                </div>
+            </form>
+        `;
+
+        card.innerHTML = headerHtml + progressHtml + `<div class="p-4 sm:p-5 space-y-2.5">${plansListHtml}${addFormHtml}</div>`;
+        container.appendChild(card);
+    });
+
+    refreshIcons(container);
+    updateDailySummaryAndProgress();
+}
+
+// ============================================================
+// Navigation & View Switching
+// ============================================================
+window.switchView = function(view) {
+    state.activeView = view;
+    hideChartTooltip();
+
+    const dailyView = document.getElementById('daily-view');
+    const weeklyView = document.getElementById('weekly-view');
+    const dDesk = document.getElementById('nav-daily-desktop');
+    const wDesk = document.getElementById('nav-weekly-desktop');
+    const dMob = document.getElementById('nav-daily-mobile');
+    const wMob = document.getElementById('nav-weekly-mobile');
+
+    const activeDesktop = 'nav-tab-active inline-flex items-center gap-2 px-4 py-1.5 rounded-xl text-sm font-medium transition-all';
+    const inactiveDesktop = 'nav-tab-inactive inline-flex items-center gap-2 px-4 py-1.5 rounded-xl text-sm font-medium transition-all';
+    const activeMobile = 'nav-tab-active inline-flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-semibold transition-all';
+    const inactiveMobile = 'nav-tab-inactive inline-flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-semibold transition-all';
+
+    if (view === 'weekly') {
+        dailyView.classList.add('hidden');
+        weeklyView.classList.remove('hidden');
+        dDesk.className = inactiveDesktop;
+        wDesk.className = activeDesktop;
+        dMob.className = inactiveMobile;
+        wMob.className = activeMobile;
+        renderWeeklyAnalytics();
+    } else {
+        weeklyView.classList.add('hidden');
+        dailyView.classList.remove('hidden');
+        dDesk.className = activeDesktop;
+        wDesk.className = inactiveDesktop;
+        dMob.className = activeMobile;
+        wMob.className = inactiveMobile;
+        renderCompactWeeklyChart();
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
+window.jumpToDate = function(dateStr) {
+    state.date = dateStr;
+    state.weekStartDate = getWeekStartDate(dateStr);
+    document.getElementById('date-picker').value = dateStr;
+    document.getElementById('thai-date-display').textContent = formatThaiDate(dateStr);
+    loadCurrentDayPlans();
+    fetchPrayerTimes();
+    renderCompactWeeklyChart();
+    if (state.activeView !== 'daily') {
+        switchView('daily');
+    }
+};
+
+// ============================================================
+// CRUD Plan Handlers
+// ============================================================
+window.addPlan = function(event, slotKey) {
+    event.preventDefault();
+    const form = event.target;
+    const title = form.title.value.trim();
+    const hours = parseInt(form.hours.value, 10) || 0;
+    const minutes = parseInt(form.minutes.value, 10) || 0;
+    const totalMin = hours * 60 + minutes;
+
+    if (!title) return;
+    if (totalMin <= 0) {
+        showToast('กรุณาระบุระยะเวลามากกว่า 0 นาที', 'warning');
+        return;
+    }
+
+    if (!state.plans[slotKey]) state.plans[slotKey] = [];
+    state.plans[slotKey].push({
+        id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        title,
+        minutes: totalMin,
+        note: '',
+        done: false
+    });
+
+    saveCurrentDayPlans();
+    renderTimeline();
+    showToast('เพิ่มแพลนเรียบร้อยแล้ว');
+};
+
+window.togglePlan = function(slotKey, planId) {
+    const plan = (state.plans[slotKey] || []).find(p => p.id === planId);
+    if (!plan) return;
+    plan.done = !plan.done;
+    saveCurrentDayPlans();
+    renderTimeline();
+};
+
+window.deletePlan = function(slotKey, planId) {
+    showConfirm('ลบแพลน', 'คุณต้องการลบแพลนนี้ใช่หรือไม่?', () => {
+        state.plans[slotKey] = (state.plans[slotKey] || []).filter(p => p.id !== planId);
+        saveCurrentDayPlans();
+        renderTimeline();
+        showToast('ลบแพลนเรียบร้อยแล้ว');
+    });
+};
+
+window.openEditModal = function(slotKey, planId) {
+    const plan = (state.plans[slotKey] || []).find(p => p.id === planId);
+    if (!plan) return;
+
+    document.getElementById('edit-orig-slot-key').value = slotKey;
+    document.getElementById('edit-plan-id').value = planId;
+    document.getElementById('edit-title').value = plan.title;
+    document.getElementById('edit-slot-select').value = slotKey;
+    document.getElementById('edit-hours').value = Math.floor(plan.minutes / 60);
+    document.getElementById('edit-minutes').value = plan.minutes % 60;
+    document.getElementById('edit-note').value = plan.note || '';
+
+    const modal = document.getElementById('edit-modal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+};
+
+window.closeEditModal = function() {
+    const modal = document.getElementById('edit-modal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+};
+
+// ============================================================
+// Profile & Settings Modal
+// ============================================================
+function getUserEmail(user) {
+    if (!user) return '';
+    return user.email || user.username || '';
+}
+
+function isValidEmail(str) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(str || '').trim());
+}
+
+function renderAvatarInto(el, user) {
+    if (!el || !user) return;
+    if (user.photoURL) {
+        el.innerHTML = `<img src="${escapeHtml(user.photoURL)}" alt="${escapeHtml(user.displayName)}" class="w-full h-full object-cover rounded-full" referrerpolicy="no-referrer">`;
+        el.classList.add('overflow-hidden', 'p-0');
+    } else {
+        el.textContent = getInitials(user.displayName);
+        el.classList.remove('overflow-hidden', 'p-0');
+    }
+}
+
+window.openProfileModal = function() {
+    if (!state.currentUser) return;
+    const u = state.currentUser;
+    renderAvatarInto(document.getElementById('profile-modal-avatar'), u);
+    document.getElementById('profile-modal-name').textContent = u.displayName;
+    document.getElementById('profile-modal-username').textContent = getUserEmail(u);
+    document.getElementById('profile-display-name').value = u.displayName;
+    document.getElementById('profile-province').value = u.defaultProvinceId || state.provinceId;
+    const goal = Number(u.goalPct) || 80;
+    document.getElementById('profile-goal').value = goal;
+    document.getElementById('profile-goal-val').textContent = `${goal}%`;
+
+    const modal = document.getElementById('profile-modal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+};
+
+window.closeProfileModal = function() {
+    const modal = document.getElementById('profile-modal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+};
+
+function updateUserInStore(updatedUser) {
+    if (isCloudUser(updatedUser)) {
+        state.currentUser = updatedUser;
+        syncProfileToCloud(updatedUser);
+        syncHeaderUserUI();
+        return;
+    }
+    const users = getUsers();
+    const idx = users.findIndex(u => u.id === updatedUser.id);
+    if (idx >= 0) {
+        users[idx] = updatedUser;
+        saveUsers(users);
+    }
+    state.currentUser = updatedUser;
+    syncHeaderUserUI();
+}
+
+function syncHeaderUserUI() {
+    if (!state.currentUser) return;
+    const email = getUserEmail(state.currentUser);
+    renderAvatarInto(document.getElementById('header-user-avatar'), state.currentUser);
+    document.getElementById('header-user-name').textContent = state.currentUser.displayName;
+    document.getElementById('header-user-email').textContent = email;
+    document.getElementById('action-bar-user').textContent = email;
+    if (!isCloudUser(state.currentUser)) {
+        setSyncPill('local');
+    }
+}
+
+function renderRecentEmails() {
+    const box = document.getElementById('recent-emails-box');
+    const list = document.getElementById('recent-emails-list');
+    if (!box || !list) return;
+
+    if (cloud.enabled) {
+        box.classList.add('hidden');
+        return;
+    }
+
+    const realUsers = getUsers().filter(u => u.id !== DEMO_USER_ID);
+    if (realUsers.length === 0) {
+        box.classList.add('hidden');
+        list.innerHTML = '';
+        return;
+    }
+
+    box.classList.remove('hidden');
+    list.innerHTML = realUsers.map(u => {
+        const email = getUserEmail(u);
+        return `
+            <button type="button" data-email="${escapeHtml(email)}"
+                class="recent-email-chip inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-[11px] font-medium transition-colors max-w-full">
+                <i data-lucide="mail" class="w-3 h-3 text-emerald-700 shrink-0"></i>
+                <span class="truncate">${escapeHtml(email)}</span>
+            </button>
+        `;
+    }).join('');
+
+    list.querySelectorAll('.recent-email-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.getElementById('login-username').value = btn.dataset.email;
+            document.getElementById('login-password').focus();
+        });
+    });
+    refreshIcons(list);
+}
+
+// ============================================================
+// Auth View Logic
+// ============================================================
+function showAuthError(msg) {
+    const box = document.getElementById('auth-error');
+    document.getElementById('auth-error-text').textContent = msg;
+    box.classList.remove('hidden');
+}
+
+function clearAuthError() {
+    document.getElementById('auth-error').classList.add('hidden');
+}
+
+function switchAuthTab(mode) {
+    clearAuthError();
+    const loginTab = document.getElementById('auth-tab-login');
+    const regTab = document.getElementById('auth-tab-register');
+    const loginForm = document.getElementById('login-form');
+    const regForm = document.getElementById('register-form');
+
+    if (mode === 'register') {
+        loginTab.setAttribute('aria-selected', 'false');
+        regTab.setAttribute('aria-selected', 'true');
+        loginForm.classList.add('hidden');
+        regForm.classList.remove('hidden');
+    } else {
+        loginTab.setAttribute('aria-selected', 'true');
+        regTab.setAttribute('aria-selected', 'false');
+        regForm.classList.add('hidden');
+        loginForm.classList.remove('hidden');
+    }
+}
+
+function enterAppAsUser(user) {
+    state.currentUser = user;
+    state.provinceId = user.defaultProvinceId || 'narathiwat';
+    state.date = getTodayDateStr();
+    state.weekStartDate = getWeekStartDate(state.date);
+
+    document.getElementById('auth-view').classList.add('hidden');
+    document.getElementById('app-view').classList.remove('hidden');
+
+    document.getElementById('province-select').value = state.provinceId;
+    document.getElementById('date-picker').value = state.date;
+    document.getElementById('thai-date-display').textContent = formatThaiDate(state.date);
+    syncHeaderUserUI();
+    syncMetricToggleButtons();
+
+    loadCurrentDayPlans();
+    fetchPrayerTimes();
+    renderCompactWeeklyChart();
+    switchView('daily');
+    refreshIcons();
+}
+
+async function logoutUser() {
+    const wasCloud = isCloudUser(state.currentUser);
+    clearSession();
+    state.currentUser = null;
+    closeProfileModal();
+    hideChartTooltip();
+
+    if (wasCloud && cloud.auth) {
+        try {
+            await cloud.auth.signOut();
+        } catch {
+            // ignore signout network errors
+        }
+    }
+
+    document.getElementById('app-view').classList.add('hidden');
+    document.getElementById('auth-view').classList.remove('hidden');
+    document.getElementById('login-password').value = '';
+    clearAuthError();
+    switchAuthTab('login');
+    renderRecentEmails();
+    showToast('ออกจากระบบเรียบร้อยแล้ว');
+}
+
+// ============================================================
+// Populate Dropdowns
+// ============================================================
+function populateProvinceSelect(selectId) {
+    const select = document.getElementById(selectId);
+    if (!select) return;
+    select.innerHTML = '';
+    const regions = [...new Set(THAI_PROVINCES.map(p => p.region))];
+    regions.forEach(region => {
+        const optgroup = document.createElement('optgroup');
+        optgroup.label = `ภาค${region}`;
+        THAI_PROVINCES.filter(p => p.region === region).forEach(p => {
+            const opt = document.createElement('option');
+            opt.value = p.id;
+            opt.textContent = p.name;
+            optgroup.appendChild(opt);
+        });
+        select.appendChild(optgroup);
+    });
+}
+
+function populateSlotSelect(selectId) {
+    const select = document.getElementById(selectId);
+    if (!select) return;
+    select.innerHTML = PRAYER_SLOTS.map(s => `<option value="${s.key}">${s.thaiName} (${s.arName})</option>`).join('');
+}
+
+// ============================================================
+// Geolocation Helper
+// ============================================================
+function findNearestProvince(lat, lon) {
+    let nearest = THAI_PROVINCES[0];
+    let minDist = Infinity;
+    THAI_PROVINCES.forEach(p => {
+        const dLat = p.lat - lat;
+        const dLon = p.lon - lon;
+        const dist = dLat * dLat + dLon * dLon;
+        if (dist < minDist) {
+            minDist = dist;
+            nearest = p;
+        }
+    });
+    return nearest;
+}
+
+// ============================================================
+// Event Binding & Initialization
+// ============================================================
+function bindEvents() {
+    // Auth Tabs
+    document.getElementById('auth-tab-login').addEventListener('click', () => switchAuthTab('login'));
+    document.getElementById('auth-tab-register').addEventListener('click', () => switchAuthTab('register'));
+
+    // Password Toggle Buttons
+    document.querySelectorAll('.toggle-password-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const input = document.getElementById(btn.dataset.target);
+            if (!input) return;
+            const isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            btn.innerHTML = `<i data-lucide="${isHidden ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>`;
+            refreshIcons(btn);
+        });
+    });
+
+    // Google Sign-In (Firebase Cloud Mode)
+    const googleBtn = document.getElementById('google-login-btn');
+    if (googleBtn) {
+        googleBtn.addEventListener('click', async () => {
+            if (!cloud.enabled || !cloud.auth) return;
+            clearAuthError();
+            try {
+                googleBtn.disabled = true;
+                const cred = await cloud.auth.signInWithPopup(cloud.googleProvider);
+                if (cred.user) {
+                    const userObj = await loadCloudUserAndPlans(cred.user);
+                    enterAppAsUser(userObj);
+                    showToast(`เชื่อมต่อ Google (${userObj.email}) เรียบร้อยแล้ว!`);
+                }
+            } catch (err) {
+                showAuthError(mapFirebaseError(err));
+            } finally {
+                googleBtn.disabled = false;
+            }
+        });
+    }
+
+    // Forgot Password (Firebase Cloud Mode)
+    const forgotBtn = document.getElementById('forgot-password-btn');
+    if (forgotBtn) {
+        forgotBtn.addEventListener('click', async () => {
+            if (!cloud.enabled || !cloud.auth) return;
+            clearAuthError();
+            const email = document.getElementById('login-username').value.trim().toLowerCase();
+            if (!isValidEmail(email)) {
+                showAuthError('กรุณากรอกอีเมลในช่องด้านบนก่อนกดรีเซ็ตรหัสผ่าน');
+                return;
+            }
+            try {
+                await cloud.auth.sendPasswordResetEmail(email);
+                showToast(`ส่งลิงก์รีเซ็ตรหัสผ่านไปที่ ${email} แล้ว`);
+            } catch (err) {
+                showAuthError(mapFirebaseError(err));
+            }
+        });
+    }
+
+    // Login Submit
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        clearAuthError();
+        const email = document.getElementById('login-username').value.trim().toLowerCase();
+        const password = document.getElementById('login-password').value;
+        const remember = document.getElementById('login-remember').checked;
+
+        if (!email || !password) {
+            showAuthError('กรุณากรอกอีเมลและรหัสผ่าน');
+            return;
+        }
+
+        if (cloud.enabled && cloud.auth) {
+            try {
+                const persistence = remember
+                    ? window.firebase.auth.Auth.Persistence.LOCAL
+                    : window.firebase.auth.Auth.Persistence.SESSION;
+                await cloud.auth.setPersistence(persistence);
+                const cred = await cloud.auth.signInWithEmailAndPassword(email, password);
+                const userObj = await loadCloudUserAndPlans(cred.user);
+                enterAppAsUser(userObj);
+                showToast(`เข้าสู่ระบบด้วย ${userObj.email} เรียบร้อยแล้ว!`);
+            } catch (err) {
+                showAuthError(mapFirebaseError(err));
+            }
+            return;
+        }
+
+        const users = getUsers();
+        const user = users.find(u => getUserEmail(u).toLowerCase() === email || u.username === email);
+        if (!user || user.id === DEMO_USER_ID) {
+            showAuthError('ไม่พบอีเมลนี้ในระบบ กรุณากดแท็บ "สมัครสมาชิก" เพื่อเริ่มใช้งาน หรือกดทดลองบัญชีตัวอย่างด้านล่าง');
+            return;
+        }
+
+        const computedHash = await hashPassword(password, user.salt);
+        if (computedHash !== user.passwordHash) {
+            showAuthError('รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง');
+            return;
+        }
+
+        saveSession(user.id, remember);
+        enterAppAsUser(user);
+        showToast(`เข้าสู่ระบบด้วย ${getUserEmail(user)} เรียบร้อยแล้ว!`);
+    });
+
+    // Register Submit
+    document.getElementById('register-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        clearAuthError();
+        const email = document.getElementById('reg-username').value.trim().toLowerCase();
+        const rawDisplayName = document.getElementById('reg-display-name').value.trim();
+        const displayName = rawDisplayName || (email.includes('@') ? email.split('@')[0] : email);
+        const password = document.getElementById('reg-password').value;
+        const confirmPassword = document.getElementById('reg-confirm-password').value;
+        const defaultProvinceId = document.getElementById('reg-province').value || 'narathiwat';
+
+        if (!isValidEmail(email)) {
+            showAuthError('กรุณากรอกรูปแบบอีเมลให้ถูกต้อง (เช่น name@gmail.com)');
+            return;
+        }
+        const minLen = cloud.enabled ? 6 : 4;
+        if (password.length < minLen) {
+            showAuthError(`รหัสผ่านต้องมีความยาวอย่างน้อย ${minLen} ตัวอักษร`);
+            return;
+        }
+        if (password !== confirmPassword) {
+            showAuthError('รหัสผ่านและยืนยันรหัสผ่านไม่ตรงกัน');
+            return;
+        }
+
+        if (cloud.enabled && cloud.auth) {
+            try {
+                const cred = await cloud.auth.createUserWithEmailAndPassword(email, password);
+                await cred.user.updateProfile({ displayName });
+                try {
+                    await cred.user.sendEmailVerification();
+                } catch {
+                    // Verification email is optional / non-blocking
+                }
+                const userObj = await loadCloudUserAndPlans(cred.user, defaultProvinceId);
+                userObj.displayName = displayName;
+                userObj.defaultProvinceId = defaultProvinceId;
+                await syncProfileToCloud(userObj);
+                enterAppAsUser(userObj);
+                showToast(`สร้างบัญชี ${email} และส่งอีเมลยืนยันเรียบร้อยแล้ว!`);
+            } catch (err) {
+                showAuthError(mapFirebaseError(err));
+            }
+            return;
+        }
+
+        const users = getUsers();
+        if (users.some(u => getUserEmail(u).toLowerCase() === email || u.username === email)) {
+            showAuthError('อีเมลนี้ถูกสมัครใช้งานแล้ว กรุณาสลับไปหน้า "เข้าสู่ระบบ"');
+            return;
+        }
+
+        const salt = generateSalt();
+        const passwordHash = await hashPassword(password, salt);
+        const newUser = {
+            id: 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+            username: email,
+            email,
+            displayName,
+            salt,
+            passwordHash,
+            defaultProvinceId,
+            goalPct: 80,
+            createdAt: new Date().toISOString()
+        };
+
+        users.push(newUser);
+        saveUsers(users);
+        saveSession(newUser.id, true);
+        enterAppAsUser(newUser);
+        showToast(`สร้างบัญชี ${email} เรียบร้อยแล้ว!`);
+    });
+
+    // Demo Login Button
+    document.getElementById('demo-login-btn').addEventListener('click', () => {
+        const demoUser = seedDemoDataIfNeeded();
+        saveSession(demoUser.id, false);
+        enterAppAsUser(demoUser);
+        showToast('เข้าสู่บัญชีตัวอย่างเรียบร้อย! ลองดูกราฟรายสัปดาห์ได้เลย');
+    });
+
+    // Logout Buttons
+    const confirmLogout = () => {
+        showConfirm('ออกจากระบบ', 'คุณต้องการออกจากระบบ ProdPlanner ใช่หรือไม่?', logoutUser, 'ออกจากระบบ', 'bg-emerald-800 hover:bg-emerald-900');
+    };
+    document.getElementById('header-logout-btn').addEventListener('click', confirmLogout);
+    document.getElementById('modal-logout-btn').addEventListener('click', confirmLogout);
+
+    // Date Controls
+    document.getElementById('date-picker').addEventListener('change', (e) => {
+        if (!e.target.value) return;
+        jumpToDate(e.target.value);
+    });
+    document.getElementById('prev-day-btn').addEventListener('click', () => jumpToDate(addDays(state.date, -1)));
+    document.getElementById('next-day-btn').addEventListener('click', () => jumpToDate(addDays(state.date, 1)));
+    document.getElementById('today-btn').addEventListener('click', () => jumpToDate(getTodayDateStr()));
+
+    // Province Selector
+    document.getElementById('province-select').addEventListener('change', (e) => {
+        state.provinceId = e.target.value;
+        fetchPrayerTimes();
+    });
+
+    // Geolocation Button
+    document.getElementById('geo-btn').addEventListener('click', () => {
+        if (!navigator.geolocation) {
+            showToast('เบราว์เซอร์ของคุณไม่รองรับการดึงตำแหน่ง', 'error');
+            return;
+        }
+        const btn = document.getElementById('geo-btn');
+        const originalHtml = btn.innerHTML;
+        btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>กำลังค้นหา...</span>`;
+        btn.disabled = true;
+        refreshIcons(btn);
+
+        navigator.geolocation.getCurrentPosition(
+            (pos) => {
+                const nearest = findNearestProvince(pos.coords.latitude, pos.coords.longitude);
+                state.provinceId = nearest.id;
+                document.getElementById('province-select').value = nearest.id;
+                fetchPrayerTimes();
+                showToast(`ปรับพื้นที่เป็น "${nearest.name}" เรียบร้อยแล้ว`);
+                btn.innerHTML = originalHtml;
+                btn.disabled = false;
+                refreshIcons(btn);
+            },
+            () => {
+                showToast('ไม่สามารถเข้าถึงตำแหน่งได้ กรุณาเลือกจังหวัดด้วยตนเอง', 'warning');
+                btn.innerHTML = originalHtml;
+                btn.disabled = false;
+                refreshIcons(btn);
+            },
+            { timeout: 8000 }
+        );
+    });
+
+    // Copy Daily Plan
+    document.getElementById('copy-text-btn').addEventListener('click', () => {
+        const province = THAI_PROVINCES.find(p => p.id === state.provinceId) || THAI_PROVINCES[0];
+        const dateFormatted = state.date.split('-').reverse().join('.');
+        const stat = computeDayStats(state.plans);
+        const pct = stat.countPct === null ? 0 : stat.countPct;
+        let text = `📋 ProdPlanner (${dateFormatted}) — สำเร็จ ${pct}% (${stat.donePlans}/${stat.totalPlans})\n📍 พื้นที่: ${province.name}\n\n`;
+
+        PRAYER_SLOTS.forEach(slot => {
+            const time = state.prayerTimes ? state.prayerTimes[slot.key] : '--:--';
+            text += `🕌 ${slot.thaiName} (${time} น.)\n`;
+            const list = state.plans[slot.key] || [];
+            if (list.length === 0) {
+                text += `   - (ยังไม่มีแพลน)\n`;
+            } else {
+                list.forEach((p, idx) => {
+                    text += `   ${p.done ? '✅' : '⬜'} ${idx + 1}. ${p.title} (${formatDuration(p.minutes)})\n`;
+                    if (p.note) text += `      หมายเหตุ: ${p.note}\n`;
+                });
+            }
+            text += `\n`;
+        });
+        copyTextToClipboard(text.trim(), 'คัดลอกแพลนวันนี้เรียบร้อยแล้ว!');
+    });
+
+    // Clear Day
+    document.getElementById('clear-day-btn').addEventListener('click', () => {
+        showConfirm('ล้างแพลนวันนี้', 'คุณต้องการลบแพลนทั้งหมดของวันที่เลือกอยู่ใช่หรือไม่?', () => {
+            state.plans = emptyDayPlans();
+            saveCurrentDayPlans();
+            renderTimeline();
+            showToast('ล้างแพลนของวันนี้เรียบร้อยแล้ว');
+        });
+    });
+
+    // Weekly Navigation
+    document.getElementById('prev-week-btn').addEventListener('click', () => {
+        state.weekStartDate = addDays(state.weekStartDate, -7);
+        renderWeeklyAnalytics();
+    });
+    document.getElementById('next-week-btn').addEventListener('click', () => {
+        state.weekStartDate = addDays(state.weekStartDate, 7);
+        renderWeeklyAnalytics();
+    });
+    document.getElementById('this-week-btn').addEventListener('click', () => {
+        state.weekStartDate = getWeekStartDate(getTodayDateStr());
+        renderWeeklyAnalytics();
+    });
+
+    // Metric Toggles (both Daily compact & Weekly full stay synced)
+    document.querySelectorAll('.metric-toggle-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            state.chartMetric = btn.dataset.metric;
+            syncMetricToggleButtons();
+            updateDailySummaryAndProgress();
+            renderCompactWeeklyChart();
+            if (state.activeView === 'weekly') {
+                renderWeeklyAnalytics();
+            }
+        });
+    });
+
+    // Weekly Goal Slider
+    const goalSlider = document.getElementById('weekly-goal-slider');
+    goalSlider.addEventListener('input', (e) => {
+        const val = Number(e.target.value);
+        document.getElementById('weekly-goal-label').textContent = `${val}%`;
+        if (state.currentUser) {
+            state.currentUser.goalPct = val;
+            updateUserInStore(state.currentUser);
+            updateDailySummaryAndProgress();
+            renderCompactWeeklyChart();
+            renderWeeklyAnalytics();
+        }
+    });
+
+    // Copy Weekly Report
+    document.getElementById('copy-weekly-btn').addEventListener('click', () => {
+        const data = computeWeeklyStats(state.weekStartDate);
+        const metricLabel = state.chartMetric === 'time' ? 'ตามเวลา' : 'ตามจำนวนรายการ';
+        let text = `📊 รายงาน ProdPlanner รายสัปดาห์ (${formatWeekRangeTitle(state.weekStartDate)})\n`;
+        text += `👤 ผู้ใช้: ${state.currentUser.displayName} (${getUserEmail(state.currentUser)})\n`;
+        text += `🎯 ค่าเฉลี่ย: ${data.avgPct}% (${metricLabel}) | เป้าหมาย ${getUserGoal()}%\n`;
+        text += `✅ สำเร็จรวม: ${data.weekDonePlans}/${data.weekTotalPlans} รายการ (${formatDuration(data.weekDoneMinutes)})\n`;
+        text += `🔥 ความต่อเนื่อง (Streak): ${data.streak} วัน\n\n`;
+        data.days.forEach(d => {
+            const pText = d.pct === null ? 'ยังไม่มีแพลน' : `${d.pct}% (${d.stats.donePlans}/${d.stats.totalPlans})`;
+            text += `• วัน${d.dayFull} ${d.thaiShortDate}: ${pText}\n`;
+        });
+        copyTextToClipboard(text.trim(), 'คัดลอกสรุปรายสัปดาห์เรียบร้อยแล้ว!');
+    });
+
+    // Edit Plan Submit
+    document.getElementById('edit-plan-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const origSlot = document.getElementById('edit-orig-slot-key').value;
+        const newSlot = document.getElementById('edit-slot-select').value;
+        const planId = document.getElementById('edit-plan-id').value;
+        const title = document.getElementById('edit-title').value.trim();
+        const hours = parseInt(document.getElementById('edit-hours').value, 10) || 0;
+        const minutes = parseInt(document.getElementById('edit-minutes').value, 10) || 0;
+        const note = document.getElementById('edit-note').value.trim();
+        const totalMin = hours * 60 + minutes;
+
+        if (!title || totalMin <= 0) {
+            showToast('กรุณากรอกชื่อกิจกรรมและเวลามากกว่า 0 นาที', 'warning');
+            return;
+        }
+
+        const list = state.plans[origSlot] || [];
+        const idx = list.findIndex(p => p.id === planId);
+        if (idx === -1) return;
+
+        const updated = { ...list[idx], title, minutes: totalMin, note };
+        if (origSlot === newSlot) {
+            list[idx] = updated;
+        } else {
+            list.splice(idx, 1);
+            if (!state.plans[newSlot]) state.plans[newSlot] = [];
+            state.plans[newSlot].push(updated);
+        }
+
+        saveCurrentDayPlans();
+        renderTimeline();
+        closeEditModal();
+        showToast('บันทึกการแก้ไขเรียบร้อยแล้ว');
+    });
+
+    // Profile Goal Slider Live Label
+    document.getElementById('profile-goal').addEventListener('input', (e) => {
+        document.getElementById('profile-goal-val').textContent = `${e.target.value}%`;
+    });
+
+    // Profile Save
+    document.getElementById('profile-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!state.currentUser) return;
+        const displayName = document.getElementById('profile-display-name').value.trim();
+        const defaultProvinceId = document.getElementById('profile-province').value;
+        const goalPct = Number(document.getElementById('profile-goal').value) || 80;
+        if (displayName.length < 2) {
+            showToast('กรุณากรอกชื่อที่แสดงอย่างน้อย 2 ตัวอักษร', 'warning');
+            return;
+        }
+
+        const updated = { ...state.currentUser, displayName, defaultProvinceId, goalPct };
+        updateUserInStore(updated);
+        state.provinceId = defaultProvinceId;
+        document.getElementById('province-select').value = defaultProvinceId;
+        fetchPrayerTimes();
+        renderCompactWeeklyChart();
+        if (state.activeView === 'weekly') renderWeeklyAnalytics();
+        closeProfileModal();
+        showToast('บันทึกการตั้งค่าบัญชีเรียบร้อยแล้ว');
+    });
+
+    // Export JSON Backup
+    document.getElementById('export-data-btn').addEventListener('click', () => {
+        if (!state.currentUser) return;
+        const payload = {
+            app: 'ProdPlanner',
+            version: 1,
+            exportedAt: new Date().toISOString(),
+            user: {
+                displayName: state.currentUser.displayName,
+                defaultProvinceId: state.currentUser.defaultProvinceId,
+                goalPct: getUserGoal()
+            },
+            plans: getAllUserPlansMap(state.currentUser.id)
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `prodplanner-backup-${getTodayDateStr()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('ส่งออกข้อมูลสำรอง JSON เรียบร้อยแล้ว');
+    });
+
+    // Import JSON Backup
+    document.getElementById('import-data-input').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file || !state.currentUser) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+            try {
+                const parsed = JSON.parse(String(reader.result));
+                if (!parsed || typeof parsed.plans !== 'object') throw new Error('Invalid');
+                let importedCount = 0;
+                Object.entries(parsed.plans).forEach(([dateStr, dayPlans]) => {
+                    if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr) && dayPlans && typeof dayPlans === 'object') {
+                        const normalized = emptyDayPlans();
+                        PRAYER_SLOTS.forEach(s => {
+                            if (Array.isArray(dayPlans[s.key])) normalized[s.key] = dayPlans[s.key];
+                        });
+                        savePlansForDate(state.currentUser.id, dateStr, normalized);
+                        if (isCloudUser(state.currentUser)) {
+                            syncDayPlansToCloud(state.currentUser.id, dateStr, normalized);
+                        }
+                        importedCount += 1;
+                    }
+                });
+                loadCurrentDayPlans();
+                renderTimeline();
+                renderCompactWeeklyChart();
+                if (state.activeView === 'weekly') renderWeeklyAnalytics();
+                closeProfileModal();
+                showToast(`นำเข้าข้อมูลสำเร็จ ${importedCount} วัน!`);
+            } catch {
+                showToast('ไฟล์สำรองไม่ถูกต้อง กรุณาเลือกไฟล์ JSON จาก ProdPlanner', 'error');
+            }
+            e.target.value = '';
+        };
+        reader.readAsText(file);
+    });
+
+    // Delete Account
+    document.getElementById('delete-account-btn').addEventListener('click', () => {
+        if (!state.currentUser) return;
+        const targetId = state.currentUser.id;
+        const targetIsCloud = isCloudUser(state.currentUser);
+        const msg = targetIsCloud
+            ? 'แพลน สถิติ และบัญชีนี้จะถูกลบทั้งในเครื่องและบนคลาวด์ Firebase ถาวร ยืนยันหรือไม่?'
+            : 'แพลนและสถิติทั้งหมดของบัญชีนี้ในเครื่องจะถูกลบถาวร ยืนยันหรือไม่?';
+
+        showConfirm('ลบบัญชีถาวร', msg, async () => {
+            if (targetIsCloud && cloud.auth?.currentUser) {
+                try {
+                    const userRef = cloud.db.collection('users').doc(targetId);
+                    const snap = await userRef.collection('plans').get();
+                    const batch = cloud.db.batch();
+                    snap.forEach(doc => batch.delete(doc.ref));
+                    batch.delete(userRef);
+                    await batch.commit();
+                    await cloud.auth.currentUser.delete();
+                } catch (err) {
+                    showToast(mapFirebaseError(err), 'error');
+                    return;
+                }
+            }
+            deleteAllUserPlans(targetId);
+            saveUsers(getUsers().filter(u => u.id !== targetId));
+            await logoutUser();
+            showToast('ลบบัญชีเรียบร้อยแล้ว');
+        }, 'ลบบัญชี');
+    });
+
+    // Close modals on backdrop click
+    ['edit-modal', 'profile-modal', 'confirm-modal', 'privacy-modal'].forEach(id => {
+        document.getElementById(id).addEventListener('click', (e) => {
+            if (e.target.id === id) {
+                document.getElementById(id).classList.add('hidden');
+                document.getElementById(id).classList.remove('flex');
+            }
+        });
+    });
+
+    // Close modals on Escape key
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            closeEditModal();
+            closeProfileModal();
+            closePrivacyModal();
+            hideChartTooltip();
+        }
+    });
+}
+
+window.openPrivacyModal = function() {
+    const modal = document.getElementById('privacy-modal');
+    if (!modal) return;
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    refreshIcons(modal);
+};
+
+window.closePrivacyModal = function() {
+    const modal = document.getElementById('privacy-modal');
+    if (!modal) return;
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+};
+
+function init() {
+    populateProvinceSelect('reg-province');
+    populateProvinceSelect('province-select');
+    populateProvinceSelect('profile-province');
+    populateSlotSelect('edit-slot-select');
+
+    document.getElementById('reg-province').value = 'narathiwat';
+
+    const cloudReady = initCloudBackend();
+    bindEvents();
+    renderRecentEmails();
+    refreshIcons();
+
+    if (cloudReady && cloud.auth && !cloud.authListenerBound) {
+        cloud.authListenerBound = true;
+        cloud.auth.onAuthStateChanged(async (fbUser) => {
+            if (fbUser && !state.currentUser) {
+                const userObj = await loadCloudUserAndPlans(fbUser);
+                enterAppAsUser(userObj);
+            }
+        });
+        return;
+    }
+
+    // Auto-restore active local session if present
+    const session = getActiveSession();
+    if (session?.userId) {
+        const users = getUsers();
+        const user = users.find(u => u.id === session.userId);
+        if (user) {
+            enterAppAsUser(user);
+            return;
+        }
+        clearSession();
+    }
+}
+
+window.addEventListener('DOMContentLoaded', init);
+
+    </script>
+</body>
+</html>
