@@ -799,10 +799,10 @@ input[type="range"].gold-slider::-moz-range-thumb {
                         <i data-lucide="user-plus" class="w-4 h-4"></i>
                         <span>สร้างบัญชีและเริ่มวางแผน</span>
                     </button>
-                    <p class="text-[11px] text-center text-gray-500">
+                    <p id="reg-privacy-note" class="text-[11px] text-center text-gray-500">
                         การสร้างบัญชีถือว่าคุณรับทราบ
                         <button type="button" onclick="openPrivacyModal()" class="text-emerald-800 font-semibold hover:underline">นโยบายความเป็นส่วนตัว</button>
-                        (ข้อมูลอยู่ในเครื่อง ไม่ถูกดูด)
+                        (ข้อมูลปลอดภัย ไม่ถูกดูด)
                     </p>
                 </form>
 
@@ -824,7 +824,7 @@ input[type="range"].gold-slider::-moz-range-thumb {
                 </button>
 
                 <div class="mt-5 flex flex-col items-center gap-1.5 text-[11px] text-center text-gray-400 leading-relaxed">
-                    <p>ข้อมูลบัญชีและแพลนจัดเก็บในเบราว์เซอร์เครื่องนี้ (Local Storage) พร้อมรหัสผ่านแบบเข้ารหัสแฮช (SHA-256)</p>
+                    <p id="auth-storage-note">ข้อมูลบัญชีและแพลนจัดเก็บในเบราว์เซอร์เครื่องนี้ (Local Storage) พร้อมรหัสผ่านแบบเข้ารหัสแฮช (SHA-256)</p>
                     <button type="button" onclick="openPrivacyModal()" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-semibold transition-colors">
                         <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
                         <span>นโยบายความเป็นส่วนตัว — มั่นใจข้อมูลไม่ถูกดูด</span>
@@ -1079,9 +1079,10 @@ input[type="range"].gold-slider::-moz-range-thumb {
                     <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-gray-600 min-w-0">
                         <i data-lucide="mail-check" class="w-4 h-4 text-emerald-700 shrink-0"></i>
                         <span class="truncate">อีเมล <strong id="action-bar-user" class="text-emerald-900"></strong></span>
-                        <span id="sync-status-pill" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-cream-100 text-gray-600 border border-cream-200 shrink-0">
+                        <button type="button" id="sync-status-pill" onclick="forceSyncEmailCloud()" title="คลิกเพื่อตรวจสอบและซิงก์ข้อมูลเข้าอีเมล"
+                            class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-cream-100 text-gray-600 border border-cream-200 shrink-0 hover:brightness-95 transition-all">
                             โหมดในเครื่อง
-                        </span>
+                        </button>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <button id="copy-text-btn" type="button"
@@ -1407,16 +1408,16 @@ function setSyncPill(mode) {
     const pill = document.getElementById('sync-status-pill');
     if (!pill) return;
     if (mode === 'syncing') {
-        pill.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200 shrink-0';
-        pill.textContent = 'กำลังซิงก์คลาวด์...';
+        pill.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200 shrink-0';
+        pill.textContent = '⏳ กำลังบันทึกเข้าอีเมล...';
     } else if (mode === 'synced') {
-        pill.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-800 border border-emerald-200 shrink-0';
-        pill.textContent = 'ซิงก์คลาวด์แล้ว';
+        pill.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-800 border border-emerald-200 shrink-0 hover:bg-emerald-100 transition-colors';
+        pill.textContent = '☁️ บันทึกในอีเมลแล้ว';
     } else if (mode === 'error') {
-        pill.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-rose-50 text-rose-700 border border-rose-200 shrink-0';
-        pill.textContent = 'บันทึกในเครื่อง (ออฟไลน์)';
+        pill.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-rose-50 text-rose-700 border border-rose-200 shrink-0 hover:bg-rose-100 transition-colors';
+        pill.textContent = '⚠️ ยังบันทึกเข้าอีเมลไม่ได้ (คลิก)';
     } else {
-        pill.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-cream-100 text-gray-600 border border-cream-200 shrink-0';
+        pill.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-cream-100 text-gray-600 border border-cream-200 shrink-0';
         pill.textContent = 'โหมดในเครื่อง';
     }
 }
@@ -1467,9 +1468,13 @@ function normalizeDayPlans(rawObj) {
 
 function handleCloudSyncError(err) {
     setSyncPill('error');
-    if (err?.code === 'permission-denied' && !cloud.warnedPermissionDenied) {
+    if (!cloud.warnedPermissionDenied) {
         cloud.warnedPermissionDenied = true;
-        showToast('ยังไม่ได้ตั้งค่า Firestore Rules ใน Firebase Console (ข้อมูลจึงบันทึกแค่ในเครื่อง)', 'warning');
+        if (err?.code === 'permission-denied') {
+            showToast('ยังไม่ได้ Publish กฎ Firestore Rules ใน Firebase Console (คลิกป้ายสถานะเพื่อดูวิธี)', 'warning');
+        } else if (err?.code === 'not-found' || (err?.message || '').toLowerCase().includes('database')) {
+            showToast('ยังไม่ได้สร้าง Firestore Database ใน Firebase Console (ข้อมูลจึงบันทึกแค่ในเครื่อง)', 'warning');
+        }
     }
 }
 
@@ -1478,6 +1483,7 @@ async function syncDayPlansToCloud(uid, dateStr, plansObj) {
     setSyncPill('syncing');
     try {
         await cloud.db.collection('users').doc(uid).collection('plans').doc(dateStr).set({
+            email: state.currentUser?.email || '',
             slots: plansObj,
             updatedAt: window.firebase.firestore.FieldValue.serverTimestamp()
         });
@@ -1486,6 +1492,39 @@ async function syncDayPlansToCloud(uid, dateStr, plansObj) {
         handleCloudSyncError(err);
     }
 }
+
+window.forceSyncEmailCloud = async function() {
+    if (!state.currentUser) return;
+    if (!isCloudUser(state.currentUser)) {
+        showToast('ตอนนี้คุณใช้บัญชีตัวอย่าง/ในเครื่อง — ล็อกอินด้วยอีเมลหรือ Google เพื่อซิงก์คลาวด์', 'warning');
+        return;
+    }
+    if (!cloud.enabled || !cloud.db) return;
+
+    setSyncPill('syncing');
+    try {
+        const uid = state.currentUser.id;
+        await syncProfileToCloud(state.currentUser);
+        const plansMap = getAllUserPlansMap(uid);
+        const entries = Object.entries(plansMap);
+        for (const [dateStr, dayPlans] of entries) {
+            await cloud.db.collection('users').doc(uid).collection('plans').doc(dateStr).set({
+                email: state.currentUser.email || '',
+                slots: dayPlans,
+                updatedAt: window.firebase.firestore.FieldValue.serverTimestamp()
+            });
+        }
+        setSyncPill('synced');
+        showToast(`บันทึกข้อมูลเข้าอีเมล ${state.currentUser.email} เรียบร้อย (${entries.length} วัน)!`);
+    } catch (err) {
+        setSyncPill('error');
+        if (err?.code === 'permission-denied') {
+            showToast('Firebase ปฏิเสธการเขียน: กรุณาสร้าง Firestore Database และกด Publish กฎ firestore.rules ก่อนครับ', 'error');
+        } else {
+            showToast(`ซิงก์เข้าอีเมลไม่สำเร็จ: ${err?.message || 'ตรวจสอบอินเทอร์เน็ตหรือ Firestore'}`, 'error');
+        }
+    }
+};
 
 async function syncProfileToCloud(user) {
     if (!isCloudUser(user) || !cloud.db) return;
@@ -1539,15 +1578,36 @@ async function loadCloudUserAndPlans(fbUser, defaultProvinceOverride) {
             });
         }
 
+        const cloudDates = new Set();
         const plansSnap = await userRef.collection('plans').get();
         plansSnap.forEach(doc => {
             const dateStr = doc.id;
             if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+                cloudDates.add(dateStr);
                 const payload = doc.data() || {};
                 const normalized = normalizeDayPlans(payload.slots || payload);
                 savePlansForDate(uid, dateStr, normalized);
             }
         });
+
+        // Auto-migrate any local-mode plans created under the same email if not yet on cloud
+        const legacyLocalUser = getUsers().find(u =>
+            u.id !== DEMO_USER_ID && u.id !== uid && getUserEmail(u).toLowerCase() === email
+        );
+        if (legacyLocalUser) {
+            const legacyMap = getAllUserPlansMap(legacyLocalUser.id);
+            for (const [dateStr, dayPlans] of Object.entries(legacyMap)) {
+                if (!cloudDates.has(dateStr) && hasAnyPlan(dayPlans)) {
+                    savePlansForDate(uid, dateStr, dayPlans);
+                    await userRef.collection('plans').doc(dateStr).set({
+                        email,
+                        slots: dayPlans,
+                        updatedAt: window.firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                }
+            }
+        }
+
         setSyncPill('synced');
     } catch (err) {
         handleCloudSyncError(err);
@@ -1588,6 +1648,15 @@ function initCloudBackend() {
 
         const recentBox = document.getElementById('recent-emails-box');
         if (recentBox) recentBox.classList.add('hidden');
+
+        const authNote = document.getElementById('auth-storage-note');
+        if (authNote) {
+            authNote.textContent = 'เชื่อมต่อ Cloud Sync (Firebase) แล้ว — บัญชีและแพลนทั้งหมดจะถูกบันทึกผูกกับอีเมลของคุณข้ามทุกเครื่อง';
+        }
+        const regNote = document.getElementById('reg-privacy-note');
+        if (regNote) {
+            regNote.innerHTML = 'การสร้างบัญชีถือว่าคุณรับทราบ <button type="button" onclick="openPrivacyModal()" class="text-emerald-800 font-semibold hover:underline">นโยบายความเป็นส่วนตัว</button> (บันทึกผูกกับอีเมลของคุณอย่างปลอดภัย)';
+        }
 
         setSyncPill('synced');
         return true;
