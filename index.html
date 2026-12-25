@@ -1370,7 +1370,9 @@ let cloud = {
     auth: null,
     db: null,
     googleProvider: null,
-    authListenerBound: false
+    authListenerBound: false,
+    isHandlingAuth: false,
+    warnedPermissionDenied: false
 };
 
 let state = {
@@ -1436,6 +1438,9 @@ function mapFirebaseError(err) {
     if (code === 'auth/popup-closed-by-user') {
         return 'ปิดหน้าต่างล็อกอิน Google ก่อนเสร็จสิ้น';
     }
+    if (code === 'auth/popup-blocked') {
+        return 'เบราว์เซอร์บล็อกหน้าต่างป๊อปอัป กรุณาอนุญาตป๊อปอัป หรือระบบกำลังสลับไปหน้าล็อกอินเต็มหน้าจอ...';
+    }
     if (code === 'auth/unauthorized-domain') {
         return 'โดเมนนี้ยังไม่ได้รับอนุญาต กรุณาเพิ่มโดเมนใน Firebase Authentication → Settings → Authorized domains';
     }
@@ -1460,6 +1465,14 @@ function normalizeDayPlans(rawObj) {
     return normalized;
 }
 
+function handleCloudSyncError(err) {
+    setSyncPill('error');
+    if (err?.code === 'permission-denied' && !cloud.warnedPermissionDenied) {
+        cloud.warnedPermissionDenied = true;
+        showToast('ยังไม่ได้ตั้งค่า Firestore Rules ใน Firebase Console (ข้อมูลจึงบันทึกแค่ในเครื่อง)', 'warning');
+    }
+}
+
 async function syncDayPlansToCloud(uid, dateStr, plansObj) {
     if (!cloud.enabled || !cloud.db) return;
     setSyncPill('syncing');
@@ -1469,8 +1482,8 @@ async function syncDayPlansToCloud(uid, dateStr, plansObj) {
             updatedAt: window.firebase.firestore.FieldValue.serverTimestamp()
         });
         setSyncPill('synced');
-    } catch {
-        setSyncPill('error');
+    } catch (err) {
+        handleCloudSyncError(err);
     }
 }
 
@@ -1536,8 +1549,8 @@ async function loadCloudUserAndPlans(fbUser, defaultProvinceOverride) {
             }
         });
         setSyncPill('synced');
-    } catch {
-        setSyncPill('error');
+    } catch (err) {
+        handleCloudSyncError(err);
     }
 
     return userObj;
@@ -3218,12 +3231,13 @@ function bindEvents() {
         });
     });
 
-    // Google Sign-In (Firebase Cloud Mode)
+    // Google Sign-In (Firebase Cloud Mode: Popup with automatic Redirect fallback)
     const googleBtn = document.getElementById('google-login-btn');
     if (googleBtn) {
         googleBtn.addEventListener('click', async () => {
             if (!cloud.enabled || !cloud.auth) return;
             clearAuthError();
+            cloud.isHandlingAuth = true;
             try {
                 googleBtn.disabled = true;
                 const cred = await cloud.auth.signInWithPopup(cloud.googleProvider);
@@ -3233,8 +3247,19 @@ function bindEvents() {
                     showToast(`เชื่อมต่อ Google (${userObj.email}) เรียบร้อยแล้ว!`);
                 }
             } catch (err) {
-                showAuthError(mapFirebaseError(err));
+                if (err?.code === 'auth/popup-blocked' || err?.code === 'auth/cancelled-popup-request') {
+                    showToast('เบราว์เซอร์บล็อกป๊อปอัป กำลังพาล็อกอิน Google แบบเต็มหน้า...', 'warning');
+                    try {
+                        await cloud.auth.signInWithRedirect(cloud.googleProvider);
+                        return;
+                    } catch (redirErr) {
+                        showAuthError(mapFirebaseError(redirErr));
+                    }
+                } else {
+                    showAuthError(mapFirebaseError(err));
+                }
             } finally {
+                cloud.isHandlingAuth = false;
                 googleBtn.disabled = false;
             }
         });
@@ -3742,10 +3767,20 @@ function init() {
 
     if (cloudReady && cloud.auth && !cloud.authListenerBound) {
         cloud.authListenerBound = true;
+        cloud.auth.getRedirectResult().catch((err) => {
+            if (err && err.code) {
+                showAuthError(mapFirebaseError(err));
+            }
+        });
         cloud.auth.onAuthStateChanged(async (fbUser) => {
-            if (fbUser && !state.currentUser) {
-                const userObj = await loadCloudUserAndPlans(fbUser);
-                enterAppAsUser(userObj);
+            if (fbUser && !state.currentUser && !cloud.isHandlingAuth) {
+                cloud.isHandlingAuth = true;
+                try {
+                    const userObj = await loadCloudUserAndPlans(fbUser);
+                    enterAppAsUser(userObj);
+                } finally {
+                    cloud.isHandlingAuth = false;
+                }
             }
         });
         return;
